@@ -25,7 +25,7 @@ import uk.gov.hmrc.apiplatformdeskpro.domain.models.controller.{MarkPersonInacti
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.{DeskproPersonNotFound, DeskproPersonUpdateFailure, DeskproPersonUpdateSuccess}
 import uk.gov.hmrc.apiplatformdeskpro.service.PersonService
 import uk.gov.hmrc.apiplatformdeskpro.utils.ApplicationLogger
-import uk.gov.hmrc.internalauth.client.{BackendAuthComponents, _}
+import uk.gov.hmrc.internalauth.client.{BackendAuthComponents, *}
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 
 @Singleton

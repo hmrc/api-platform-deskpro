@@ -22,15 +22,15 @@ import scala.concurrent.Future
 import play.api.http.Status.UNAUTHORIZED
 import play.api.libs.json.Json
 import play.api.mvc.{AnyContentAsText, ControllerComponents, Result}
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import play.api.test.{FakeRequest, Helpers, StubControllerComponentsFactory, StubPlayBodyParsersFactory}
-import uk.gov.hmrc.apiplatformdeskpro.domain.models._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.*
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector.{DeskproCreateMessageResponse, TicketStatus}
 import uk.gov.hmrc.apiplatformdeskpro.service.TicketService
 import uk.gov.hmrc.apiplatformdeskpro.utils.AsyncHmrcSpec
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
+import uk.gov.hmrc.internalauth.client.*
 import uk.gov.hmrc.internalauth.client.Predicate.Permission
-import uk.gov.hmrc.internalauth.client._
 import uk.gov.hmrc.internalauth.client.test.{BackendAuthComponentsStub, StubBehaviour}
 
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
@@ -118,7 +118,7 @@ class TicketControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
 
     "return 200 with a list of tickets" in new Setup {
 
-      when(mockService.getTicketsForPerson(*[LaxEmailAddress], *)(*)).thenReturn(Future.successful(listOfTickets))
+      when(mockService.getTicketsForPerson(*[LaxEmailAddress], *)(using *)).thenReturn(Future.successful(listOfTickets))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(POST, "/ticket/query")
@@ -157,7 +157,7 @@ class TicketControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
 
       val emptyList: List[DeskproTicket] = List.empty
 
-      when(mockService.getTicketsForPerson(*[LaxEmailAddress], *)(*)).thenReturn(Future.failed(DeskproPersonNotFound("Person not found")))
+      when(mockService.getTicketsForPerson(*[LaxEmailAddress], *)(using *)).thenReturn(Future.failed(DeskproPersonNotFound("Person not found")))
 
       val request = FakeRequest(POST, "/ticket")
         .withHeaders("Content-Type" -> "application/json", "Accept" -> "application/vnd.hmrc.1.0+json", "Authorization" -> "123456")
@@ -172,7 +172,7 @@ class TicketControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
 
     "return 500 when the call to deskpro fails" in new Setup {
 
-      when(mockService.getTicketsForPerson(*[LaxEmailAddress], *)(*)).thenReturn(Future.failed(new Exception("error")))
+      when(mockService.getTicketsForPerson(*[LaxEmailAddress], *)(using *)).thenReturn(Future.failed(new Exception("error")))
 
       val request = FakeRequest(POST, "/ticket")
         .withHeaders("Content-Type" -> "application/json", "Accept" -> "application/vnd.hmrc.1.0+json", "Authorization" -> "123456")
@@ -200,7 +200,7 @@ class TicketControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
     val expectedPredicate = Permission(Resource(ResourceType("api-platform-deskpro"), ResourceLocation("tickets/all")), IAAction("READ"))
     "return 200 with a ticket" in new Setup {
 
-      when(mockService.batchFetchTicket(*)(*)).thenReturn(Future.successful(Some(ticket)))
+      when(mockService.batchFetchTicket(*)(using *)).thenReturn(Future.successful(Some(ticket)))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(GET, s"/ticket/$ticketId")
@@ -214,7 +214,7 @@ class TicketControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
 
     "return 404 when not found" in new Setup {
 
-      when(mockService.batchFetchTicket(*)(*)).thenReturn(Future.successful(None))
+      when(mockService.batchFetchTicket(*)(using *)).thenReturn(Future.successful(None))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(GET, s"/ticket/$ticketId")
@@ -241,7 +241,7 @@ class TicketControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
     val expectedPredicate = Permission(Resource(ResourceType("api-platform-deskpro"), ResourceLocation("tickets/all")), IAAction("WRITE"))
     "return 200 when response created successfully" in new Setup {
 
-      when(mockService.createMessage(*, *)(*)).thenReturn(Future.successful(messageResponse))
+      when(mockService.createMessage(*, *)(using *)).thenReturn(Future.successful(messageResponse))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(POST, s"/ticket/$ticketId/response")
@@ -255,7 +255,7 @@ class TicketControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
 
     "return 200 when response created successfully with attachments" in new Setup {
 
-      when(mockService.createMessage(*, *)(*)).thenReturn(Future.successful(messageResponse))
+      when(mockService.createMessage(*, *)(using *)).thenReturn(Future.successful(messageResponse))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(POST, s"/ticket/$ticketId/response")
@@ -269,7 +269,7 @@ class TicketControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
 
     "return 404 when ticket to respond not found" in new Setup {
 
-      when(mockService.createMessage(*, *)(*)).thenReturn(Future.failed(UpstreamErrorResponse("Not found", 404)))
+      when(mockService.createMessage(*, *)(using *)).thenReturn(Future.failed(UpstreamErrorResponse("Not found", 404)))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(POST, s"/ticket/$ticketId/response")
@@ -283,7 +283,7 @@ class TicketControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
 
     "return 500 when response failed" in new Setup {
 
-      when(mockService.createMessage(*, *)(*)).thenReturn(Future.failed(UpstreamErrorResponse("Error", 500)))
+      when(mockService.createMessage(*, *)(using *)).thenReturn(Future.failed(UpstreamErrorResponse("Error", 500)))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(POST, s"/ticket/$ticketId/response")
@@ -297,7 +297,7 @@ class TicketControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
 
     "return 500 when call to deskpro fails" in new Setup {
 
-      when(mockService.createMessage(*, *)(*)).thenReturn(Future.failed(new Exception("error")))
+      when(mockService.createMessage(*, *)(using *)).thenReturn(Future.failed(new Exception("error")))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(POST, s"/ticket/$ticketId/response")

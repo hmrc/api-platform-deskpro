@@ -16,9 +16,9 @@
 
 package uk.gov.hmrc.apiplatformdeskpro.stubs
 
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
 
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import uk.gov.hmrc.apiplatformdeskpro.utils.WireMockExtensions
 
 trait InternalAuthStub extends WireMockExtensions {

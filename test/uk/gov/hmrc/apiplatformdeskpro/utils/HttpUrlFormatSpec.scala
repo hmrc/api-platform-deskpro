@@ -20,7 +20,7 @@ import java.net.URL
 
 import org.scalatest.matchers.should.Matchers
 
-import play.api.libs.json._
+import play.api.libs.json.*
 
 import uk.gov.hmrc.apiplatform.modules.common.utils.HmrcSpec
 

@@ -19,7 +19,7 @@ package uk.gov.hmrc.apiplatformdeskpro.domain.models.connector
 import java.time.Instant
 
 import play.api.libs.functional.syntax.toFunctionalBuilderOps
-import play.api.libs.json._
+import play.api.libs.json.*
 
 import uk.gov.hmrc.apiplatform.modules.common.domain.services.InstantJsonFormatter
 

@@ -19,7 +19,7 @@ package uk.gov.hmrc.apiplatformdeskpro.domain.models
 import java.time.Instant
 
 import play.api.libs.json.{Json, OFormat}
-import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector.*
 
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
 

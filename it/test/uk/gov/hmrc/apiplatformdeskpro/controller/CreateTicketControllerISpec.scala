@@ -16,20 +16,20 @@
 
 package uk.gov.hmrc.apiplatformdeskpro.controller
 
-import org.scalatest.matchers.must.Matchers.convertToAnyMustWrapper
 import org.scalatestplus.play.guice.GuiceOneServerPerSuite
 
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.libs.json.Json
-import play.api.test.Helpers._
+import play.api.libs.ws.WSBodyWritables
+import play.api.test.Helpers.*
 import play.api.test.WsTestClient
-import uk.gov.hmrc.apiplatformdeskpro.domain.models._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.*
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector.{CreateDeskproTicket, DeskproTicketMessage}
 import uk.gov.hmrc.apiplatformdeskpro.stubs.{DeskproStub, InternalAuthStub}
 import uk.gov.hmrc.apiplatformdeskpro.utils.{AsyncHmrcSpec, ConfigBuilder}
 import uk.gov.hmrc.http.test.WireMockSupport
 
-class CreateTicketControllerISpec extends AsyncHmrcSpec with WireMockSupport with ConfigBuilder with GuiceOneServerPerSuite with WsTestClient {
+class CreateTicketControllerISpec extends AsyncHmrcSpec with WireMockSupport with ConfigBuilder with GuiceOneServerPerSuite with WsTestClient with WSBodyWritables {
 
   override def fakeApplication() = GuiceApplicationBuilder()
     .configure(stubConfig(wireMockPort))
@@ -74,8 +74,8 @@ class CreateTicketControllerISpec extends AsyncHmrcSpec with WireMockSupport wit
         .addHttpHeaders("Authorization" -> token)
         .post(Json.toJson(createTicketRequest)))
 
-      response.status mustBe CREATED
-      response.json.as[CreateTicketResponse] mustBe CreateTicketResponse(Some("SDST-1234"), Some(ticketId))
+      response.status shouldBe CREATED
+      response.json.as[CreateTicketResponse] shouldBe CreateTicketResponse(Some("SDST-1234"), Some(ticketId))
     }
   }
 }

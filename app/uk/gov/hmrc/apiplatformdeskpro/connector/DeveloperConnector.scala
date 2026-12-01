@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.apiplatformdeskpro.connector
 
-import java.time._
+import java.time.*
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -24,18 +24,18 @@ import scala.concurrent.{ExecutionContext, Future}
 import uk.gov.hmrc.apiplatformdeskpro.config.AppConfig
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector.RegisteredUser
 import uk.gov.hmrc.apiplatformdeskpro.utils.ApplicationLogger
-import uk.gov.hmrc.http.HttpReads.Implicits._
+import uk.gov.hmrc.http.HttpReads.Implicits.*
 import uk.gov.hmrc.http.client.HttpClientV2
 import uk.gov.hmrc.http.{HeaderCarrier, StringContextOps}
-import uk.gov.hmrc.play.http.metrics.common.API
 
 import uk.gov.hmrc.apiplatform.modules.common.services.ClockNow
+import uk.gov.hmrc.thirdpartyorchestrator.connectors.{ApiName, ConnectorMetrics}
 
 class DeveloperConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics: ConnectorMetrics, val clock: Clock)(implicit val ec: ExecutionContext)
     extends ApplicationLogger with ClockNow {
 
   lazy val serviceBaseUrl: String = config.thirdPartyDeveloperUrl
-  val api                         = API("third-party-developer")
+  val api                         = ApiName("third-party-developer")
 
   def searchDevelopers(daysToLookBack: Option[Int] = None)(implicit hc: HeaderCarrier): Future[List[RegisteredUser]] = metrics.record(api) {
     val queryParams = daysToLookBack match {

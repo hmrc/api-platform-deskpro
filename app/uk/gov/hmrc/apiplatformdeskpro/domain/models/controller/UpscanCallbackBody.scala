@@ -19,7 +19,7 @@ package uk.gov.hmrc.apiplatformdeskpro.domain.models.controller
 import java.net.URL
 import java.time.Instant
 
-import play.api.libs.json.{Format, JsError, Reads, _}
+import play.api.libs.json.{Format, JsError, Reads, *}
 import uk.gov.hmrc.apiplatformdeskpro.utils.HttpUrlFormat
 
 sealed trait UpscanCallbackBody {

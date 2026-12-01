@@ -22,8 +22,8 @@ import scala.concurrent.{ExecutionContext, Future}
 
 import uk.gov.hmrc.apiplatformdeskpro.config.AppConfig
 import uk.gov.hmrc.apiplatformdeskpro.connector.DeskproConnector
-import uk.gov.hmrc.apiplatformdeskpro.domain.models._
-import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.*
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector.*
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.controller.CreateTicketResponseRequest
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.mongo.UploadStatus.UploadedSuccessfully
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.mongo.{BlobDetails, DeskproMessageFileAttachment, UploadedFile}
@@ -146,7 +146,7 @@ class TicketService @Inject() (
         for {
           uploadedFiles   <- getUploadedFileDetails(message.attachments)
           newUploadedFiles = uploadedFiles.filterNot(file => previousUploadedFiles.contains(file))
-          _               <- Future.sequence(newUploadedFiles.map(uploadedFile => updateMessage(uploadedFile.fileReference, message, uploadedFiles, getBlobDetails(uploadedFile))))
+          _               <- Future.sequence(newUploadedFiles.map(uploadedFile => updateMessage(message, uploadedFiles, getBlobDetails(uploadedFile))))
         } yield Some(newUploadedFiles)
       }
       case _             => Future.successful(None)
@@ -160,25 +160,23 @@ class TicketService @Inject() (
                          case Some(message) => getUploadedFileDetails(message.attachments)
                          case _             => Future.successful(List.empty)
                        }
-      result        <- updateMessageIfAlreadyCreated(fileReference, maybeMessage, uploadedFiles, maybeBlobDetails)
+      result        <- updateMessageIfAlreadyCreated(maybeMessage, uploadedFiles, maybeBlobDetails)
     } yield result
   }
 
   private def updateMessageIfAlreadyCreated(
-      fileReference: String,
       maybeMessage: Option[DeskproMessageFileAttachment],
       uploadedFiles: List[UploadedFile],
       maybeBlobDetails: Option[BlobDetails]
     )(implicit hc: HeaderCarrier
     ): Future[DeskproTicketMessageResult] = {
     maybeMessage match {
-      case Some(messageFileAttachment) => updateMessage(fileReference, messageFileAttachment, uploadedFiles, maybeBlobDetails)
+      case Some(messageFileAttachment) => updateMessage(messageFileAttachment, uploadedFiles, maybeBlobDetails)
       case _                           => Future.successful(DeskproTicketMessageSuccess)
     }
   }
 
   private def updateMessage(
-      fileReference: String,
       messageFileAttachment: DeskproMessageFileAttachment,
       uploadedFiles: List[UploadedFile],
       maybeBlobDetails: Option[BlobDetails]

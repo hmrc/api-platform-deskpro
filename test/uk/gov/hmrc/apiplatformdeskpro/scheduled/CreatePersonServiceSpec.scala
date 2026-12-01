@@ -63,75 +63,75 @@ class CreatePersonServiceSpec extends AsyncHmrcSpec with FixedClock {
 
   "CreatePersonService" should {
     "successfully create users when users are returned from developerConnector" in new Setup {
-      when(mockDeveloperConnector.searchDevelopers(*[Some[Int]])(*)).thenReturn(Future.successful(getUsersResponse))
-      when(mockDeskproConnector.createPerson(*[UserId], *, *)(*)).thenReturn(Future.successful(DeskproPersonCreationSuccess))
+      when(mockDeveloperConnector.searchDevelopers(*[Some[Int]])(using *)).thenReturn(Future.successful(getUsersResponse))
+      when(mockDeskproConnector.createPerson(*[UserId], *, *)(using *)).thenReturn(Future.successful(DeskproPersonCreationSuccess))
       when(mockMigrateUserRepository.userExists(*[UserId])).thenReturn(Future.successful(false))
       when(mockMigrateUserRepository.saveMigratedUser(*)).thenReturn(Future.successful(()))
 
       val result = await(underTest.pushNewUsersToDeskpro())
       result shouldBe ()
-      verify(mockDeskproConnector).createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(*)
-      verify(mockDeskproConnector).createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(*)
+      verify(mockDeskproConnector).createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(using *)
+      verify(mockDeskproConnector).createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(using *)
     }
 
     "request only daysToLookBackInNormalRun users if not in the initial import" in new Setup {
       when(mockAppConfig.initialImport).thenReturn(false)
-      when(mockDeveloperConnector.searchDevelopers(*[Some[Int]])(*)).thenReturn(Future.successful(getUsersResponse))
-      when(mockDeskproConnector.createPerson(*[UserId], *, *)(*)).thenReturn(Future.successful(DeskproPersonCreationSuccess))
+      when(mockDeveloperConnector.searchDevelopers(*[Some[Int]])(using *)).thenReturn(Future.successful(getUsersResponse))
+      when(mockDeskproConnector.createPerson(*[UserId], *, *)(using *)).thenReturn(Future.successful(DeskproPersonCreationSuccess))
       when(mockMigrateUserRepository.userExists(*[UserId])).thenReturn(Future.successful(false))
       when(mockMigrateUserRepository.saveMigratedUser(*)).thenReturn(Future.successful(()))
 
       val result = await(underTest.pushNewUsersToDeskpro())
       result shouldBe ()
-      verify(mockDeveloperConnector).searchDevelopers(eqTo(Some(underTest.daysToLookBackInNormalRun)))(*)
-      verify(mockDeskproConnector).createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(*)
-      verify(mockDeskproConnector).createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(*)
+      verify(mockDeveloperConnector).searchDevelopers(eqTo(Some(underTest.daysToLookBackInNormalRun)))(using *)
+      verify(mockDeskproConnector).createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(using *)
+      verify(mockDeskproConnector).createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(using *)
     }
 
     "request all users if in the initial import" in new Setup {
       when(mockAppConfig.initialImport).thenReturn(true)
-      when(mockDeveloperConnector.searchDevelopers(*[Some[Int]])(*)).thenReturn(Future.successful(getUsersResponse))
-      when(mockDeskproConnector.createPerson(*[UserId], *, *)(*)).thenReturn(Future.successful(DeskproPersonCreationSuccess))
+      when(mockDeveloperConnector.searchDevelopers(*[Some[Int]])(using *)).thenReturn(Future.successful(getUsersResponse))
+      when(mockDeskproConnector.createPerson(*[UserId], *, *)(using *)).thenReturn(Future.successful(DeskproPersonCreationSuccess))
       when(mockMigrateUserRepository.userExists(*[UserId])).thenReturn(Future.successful(false))
       when(mockMigrateUserRepository.saveMigratedUser(*)).thenReturn(Future.successful(()))
 
       val result = await(underTest.pushNewUsersToDeskpro())
       result shouldBe ()
-      verify(mockDeveloperConnector).searchDevelopers(eqTo(None))(*)
-      verify(mockDeskproConnector).createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(*)
-      verify(mockDeskproConnector).createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(*)
+      verify(mockDeveloperConnector).searchDevelopers(eqTo(None))(using *)
+      verify(mockDeskproConnector).createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(using *)
+      verify(mockDeskproConnector).createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(using *)
     }
 
     "successfully processes all users when 1st create fails" in new Setup {
-      when(mockDeveloperConnector.searchDevelopers(*[Some[Int]])(*)).thenReturn(Future.successful(getUsersResponse))
-      when(mockDeskproConnector.createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(*)).thenReturn(Future.successful(DeskproPersonCreationFailure))
-      when(mockDeskproConnector.createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(*)).thenReturn(Future.successful(DeskproPersonCreationSuccess))
+      when(mockDeveloperConnector.searchDevelopers(*[Some[Int]])(using *)).thenReturn(Future.successful(getUsersResponse))
+      when(mockDeskproConnector.createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(using *)).thenReturn(Future.successful(DeskproPersonCreationFailure))
+      when(mockDeskproConnector.createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(using *)).thenReturn(Future.successful(DeskproPersonCreationSuccess))
       when(mockMigrateUserRepository.saveMigratedUser(*)).thenReturn(Future.successful(()))
       when(mockMigrateUserRepository.userExists(*[UserId])).thenReturn(Future.successful(false))
 
       val result = await(underTest.pushNewUsersToDeskpro())
       result shouldBe ()
-      verify(mockDeskproConnector).createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(*)
-      verify(mockDeskproConnector).createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(*)
+      verify(mockDeskproConnector).createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(using *)
+      verify(mockDeskproConnector).createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(using *)
     }
 
     "skip user if user already in migrated users db" in new Setup {
-      when(mockDeveloperConnector.searchDevelopers(*[Some[Int]])(*)).thenReturn(Future.successful(getUsersResponse))
-      when(mockDeskproConnector.createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(*)).thenReturn(Future.successful(DeskproPersonCreationSuccess))
+      when(mockDeveloperConnector.searchDevelopers(*[Some[Int]])(using *)).thenReturn(Future.successful(getUsersResponse))
+      when(mockDeskproConnector.createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(using *)).thenReturn(Future.successful(DeskproPersonCreationSuccess))
       when(mockMigrateUserRepository.saveMigratedUser(*)).thenReturn(Future.successful(()))
       when(mockMigrateUserRepository.userExists(eqTo(user1.userId))).thenReturn(Future.successful(true))
       when(mockMigrateUserRepository.userExists(eqTo(user2.userId))).thenReturn(Future.successful(false))
 
       val result = await(underTest.pushNewUsersToDeskpro())
       result shouldBe ()
-      verify(mockDeskproConnector, times(0)).createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(*)
-      verify(mockDeskproConnector, times(1)).createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(*)
+      verify(mockDeskproConnector, times(0)).createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(using *)
+      verify(mockDeskproConnector, times(1)).createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(using *)
     }
 
     "if user1 migrated but user2 allready in deskpro, ensure user 2 is saved in db" in new Setup {
-      when(mockDeveloperConnector.searchDevelopers(*[Some[Int]])(*)).thenReturn(Future.successful(getUsersResponse))
-      when(mockDeskproConnector.createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(*)).thenReturn(Future.successful(DeskproPersonCreationSuccess))
-      when(mockDeskproConnector.createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(*)).thenReturn(Future.successful(DeskproPersonExistsInDeskpro))
+      when(mockDeveloperConnector.searchDevelopers(*[Some[Int]])(using *)).thenReturn(Future.successful(getUsersResponse))
+      when(mockDeskproConnector.createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(using *)).thenReturn(Future.successful(DeskproPersonCreationSuccess))
+      when(mockDeskproConnector.createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(using *)).thenReturn(Future.successful(DeskproPersonExistsInDeskpro))
       when(mockMigrateUserRepository.saveMigratedUser(eqTo(MigratedUser(user2.email, user2.userId, now.toInstant(ZoneOffset.UTC))))).thenReturn(Future.successful(()))
       when(mockMigrateUserRepository.userExists(eqTo(user1.userId))).thenReturn(Future.successful(true))
       when(mockMigrateUserRepository.userExists(eqTo(user2.userId))).thenReturn(Future.successful(false))
@@ -139,8 +139,8 @@ class CreatePersonServiceSpec extends AsyncHmrcSpec with FixedClock {
       val result = await(underTest.pushNewUsersToDeskpro())
 
       result shouldBe ()
-      verify(mockDeskproConnector, times(0)).createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(*)
-      verify(mockDeskproConnector, times(1)).createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(*)
+      verify(mockDeskproConnector, times(0)).createPerson(eqTo(user1.userId), eqTo(s"$firstName1 $lastName1"), eqTo(email1))(using *)
+      verify(mockDeskproConnector, times(1)).createPerson(eqTo(user2.userId), eqTo(s"$firstName2 $lastName2"), eqTo(email2))(using *)
       verify(mockMigrateUserRepository).saveMigratedUser(eqTo(MigratedUser(user2.email, user2.userId, now.toInstant(ZoneOffset.UTC))))
     }
   }

@@ -27,7 +27,7 @@ import org.apache.pekko.util.ByteString
 
 import uk.gov.hmrc.apiplatformdeskpro.utils.ApplicationLogger
 import uk.gov.hmrc.http.HeaderCarrier
-import uk.gov.hmrc.http.client.HttpClientV2
+import uk.gov.hmrc.http.client.{HttpClientV2, readSource}
 
 import uk.gov.hmrc.apiplatform.modules.common.services.ClockNow
 

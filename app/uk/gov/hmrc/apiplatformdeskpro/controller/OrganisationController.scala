@@ -26,7 +26,7 @@ import uk.gov.hmrc.apiplatformdeskpro.domain.models.controller.GetOrganisationBy
 import uk.gov.hmrc.apiplatformdeskpro.service.OrganisationService
 import uk.gov.hmrc.apiplatformdeskpro.utils.ApplicationLogger
 import uk.gov.hmrc.http.UpstreamErrorResponse
-import uk.gov.hmrc.internalauth.client.{BackendAuthComponents, _}
+import uk.gov.hmrc.internalauth.client.{BackendAuthComponents, *}
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 
 @Singleton

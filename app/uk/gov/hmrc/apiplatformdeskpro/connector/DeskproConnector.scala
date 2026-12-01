@@ -25,24 +25,25 @@ import org.apache.pekko.stream.scaladsl.Source
 import org.apache.pekko.util.ByteString
 
 import play.api.http.HeaderNames.AUTHORIZATION
-import play.api.http.Status._
+import play.api.http.Status.*
 import play.api.libs.json.{JsString, JsValue, Json}
+import play.api.libs.ws.{JsonBodyWritables, WSBodyWritables}
 import play.api.mvc.MultipartFormData
 import uk.gov.hmrc.apiplatformdeskpro.config.AppConfig
-import uk.gov.hmrc.apiplatformdeskpro.domain.models._
-import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.*
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector.*
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.mongo.BlobDetails
 import uk.gov.hmrc.apiplatformdeskpro.utils.ApplicationLogger
-import uk.gov.hmrc.http.HttpReads.Implicits._
+import uk.gov.hmrc.http.HttpReads.Implicits.*
 import uk.gov.hmrc.http.client.HttpClientV2
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, StringContextOps}
-import uk.gov.hmrc.play.http.metrics.common.API
 
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.{LaxEmailAddress, UserId}
 import uk.gov.hmrc.apiplatform.modules.common.services.ClockNow
+import uk.gov.hmrc.thirdpartyorchestrator.connectors.{ApiName, ConnectorMetrics}
 
 class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics: ConnectorMetrics, val clock: Clock)(implicit val ec: ExecutionContext)
-    extends ApplicationLogger with ClockNow {
+    extends JsonBodyWritables with WSBodyWritables with ApplicationLogger with ClockNow {
 
   val DESKPRO_QUERY_HEADER = "X-Deskpro-Api-Get-Query-Body"
 
@@ -50,7 +51,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
   val DESKPRO_QUERY_MODE_ON = "1"
 
   lazy val serviceBaseUrl: String = config.deskproUrl
-  val api: API                    = API("deskpro")
+  val api: ApiName                = ApiName("deskpro")
 
   def createTicket(deskproTicket: CreateDeskproTicket)(implicit hc: HeaderCarrier): Future[Either[DeskproTicketCreationFailed, DeskproTicketCreated]] = metrics.record(api) {
     http.post(url"${requestUrl("/api/v2/tickets")}")
@@ -290,10 +291,10 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
         .execute[BatchResponse]
     }
 
-  def createBlob(fileName: String, fileType: String, fileSize: Long, fileReference: String, src: Source[ByteString, _])(implicit hc: HeaderCarrier)
+  def createBlob(fileName: String, fileType: String, fileSize: Long, fileReference: String, src: Source[ByteString, ?])(implicit hc: HeaderCarrier)
       : Future[DeskproBlobCreationResult] = {
 
-    val filePart: MultipartFormData.Part[Source[ByteString, _]] = MultipartFormData.FilePart(
+    val filePart: MultipartFormData.Part[Source[ByteString, ?]] = MultipartFormData.FilePart(
       "file",
       fileName,
       Some(fileType),

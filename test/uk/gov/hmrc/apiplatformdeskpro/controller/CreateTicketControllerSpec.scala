@@ -22,15 +22,15 @@ import scala.concurrent.Future
 import play.api.http.Status.{CREATED, UNAUTHORIZED}
 import play.api.libs.json.Json
 import play.api.mvc.{AnyContentAsText, ControllerComponents, Result}
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import play.api.test.{FakeRequest, Helpers, StubControllerComponentsFactory, StubPlayBodyParsersFactory}
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector.{DeskproTicketCreated, DeskproTicketData}
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.{DeskproTicketCreatedDuplicate, DeskproTicketCreationError}
 import uk.gov.hmrc.apiplatformdeskpro.service.TicketService
 import uk.gov.hmrc.apiplatformdeskpro.utils.AsyncHmrcSpec
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
+import uk.gov.hmrc.internalauth.client.*
 import uk.gov.hmrc.internalauth.client.Predicate.Permission
-import uk.gov.hmrc.internalauth.client._
 import uk.gov.hmrc.internalauth.client.test.{BackendAuthComponentsStub, StubBehaviour}
 
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.ApplicationId
@@ -77,7 +77,7 @@ class CreateTicketControllerSpec extends AsyncHmrcSpec with StubControllerCompon
     )
 
     def stubServiceSuccess(ref: String) = {
-      when(mockService.submitTicket(*)(*)).thenReturn(Future.successful(Right(DeskproTicketCreated(DeskproTicketData(ticketId, ref)))))
+      when(mockService.submitTicket(*)(using *)).thenReturn(Future.successful(Right(DeskproTicketCreated(DeskproTicketData(ticketId, ref)))))
     }
   }
 
@@ -121,7 +121,7 @@ class CreateTicketControllerSpec extends AsyncHmrcSpec with StubControllerCompon
     }
 
     "return 500 when the call to deskpro fails" in new Setup {
-      when(mockService.submitTicket(*)(*)).thenReturn(Future.successful(Left(DeskproTicketCreationError("failed"))))
+      when(mockService.submitTicket(*)(using *)).thenReturn(Future.successful(Left(DeskproTicketCreationError("failed"))))
       val request = FakeRequest(POST, "/ticket")
         .withHeaders("Content-Type" -> "application/json", "Accept" -> "application/vnd.hmrc.1.0+json", "Authorization" -> "123456")
         .withJsonBody(createTicketRequestJson)
@@ -133,7 +133,7 @@ class CreateTicketControllerSpec extends AsyncHmrcSpec with StubControllerCompon
     }
 
     "return 201 with an empty json when the call to deskpro fails due to duplicate" in new Setup {
-      when(mockService.submitTicket(*)(*)).thenReturn(Future.successful(Left(DeskproTicketCreatedDuplicate())))
+      when(mockService.submitTicket(*)(using *)).thenReturn(Future.successful(Left(DeskproTicketCreatedDuplicate())))
       val request = FakeRequest(POST, "/ticket")
         .withHeaders("Content-Type" -> "application/json", "Accept" -> "application/vnd.hmrc.1.0+json", "Authorization" -> "123456")
         .withJsonBody(createTicketRequestJson)

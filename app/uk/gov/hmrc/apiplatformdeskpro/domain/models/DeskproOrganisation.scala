@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.apiplatformdeskpro.domain.models
 
-import play.api.libs.json.{Json, _}
+import play.api.libs.json.{Json, *}
 
 case class OrganisationId(value: String) extends AnyVal {
   override def toString() = value

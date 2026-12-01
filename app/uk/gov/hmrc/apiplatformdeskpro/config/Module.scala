@@ -20,8 +20,9 @@ import java.time.Clock
 
 import com.google.inject.AbstractModule
 
-import uk.gov.hmrc.apiplatformdeskpro.connector.{ConnectorMetrics, ConnectorMetricsImpl}
 import uk.gov.hmrc.apiplatformdeskpro.scheduled.ImportNewUsersToDeskProJob
+
+import uk.gov.hmrc.thirdpartyorchestrator.connectors.{ConnectorMetrics, ConnectorMetricsImpl}
 
 class Module extends AbstractModule {
 

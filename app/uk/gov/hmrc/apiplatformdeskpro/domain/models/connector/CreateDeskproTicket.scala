@@ -18,7 +18,7 @@ package uk.gov.hmrc.apiplatformdeskpro.domain.models.connector
 
 import scala.util.Properties
 
-import play.api.libs.json._
+import play.api.libs.json.*
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.DeskproPerson
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.mongo.BlobDetails
 

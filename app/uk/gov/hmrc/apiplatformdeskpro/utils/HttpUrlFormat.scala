@@ -19,7 +19,7 @@ package uk.gov.hmrc.apiplatformdeskpro.utils
 import java.net.URL
 import scala.util.Try
 
-import play.api.libs.json._
+import play.api.libs.json.*
 
 object HttpUrlFormat {
 

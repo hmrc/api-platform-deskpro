@@ -24,13 +24,13 @@ import org.apache.pekko.stream.scaladsl.{FileIO, Source}
 import org.apache.pekko.util.ByteString
 import org.scalatestplus.play.guice.GuiceOneServerPerSuite
 
-import play.api.http.Status._
+import play.api.http.Status.*
 import play.api.inject.bind
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.{Application, Mode}
-import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector.*
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.mongo.BlobDetails
-import uk.gov.hmrc.apiplatformdeskpro.domain.models.{DeskproTicketCreationFailed, _}
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.{DeskproTicketCreationFailed, *}
 import uk.gov.hmrc.apiplatformdeskpro.stubs.DeskproStub
 import uk.gov.hmrc.apiplatformdeskpro.utils.{AsyncHmrcSpec, ConfigBuilder, WireMockSupport}
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
@@ -590,7 +590,7 @@ class DeskproConnectorISpec
     "return DeskproCreateBlobWrapperResponse when 200 returned from deskpro with response body" in new Setup {
       CreateBlob.stubSuccess()
       val file: java.nio.file.Path   = Paths.get(fileName)
-      val src: Source[ByteString, _] = FileIO.fromPath(file)
+      val src: Source[ByteString, ?] = FileIO.fromPath(file)
 
       val result = await(objInTest.createBlob(fileName, "text/plain", 4244, fileReference, src))
 
@@ -600,7 +600,7 @@ class DeskproConnectorISpec
     "return a failure result when internal server error response returned from deskpro" in new Setup {
       CreateBlob.stubFailure(INTERNAL_SERVER_ERROR)
       val file: java.nio.file.Path   = Paths.get(fileName)
-      val src: Source[ByteString, _] = FileIO.fromPath(file)
+      val src: Source[ByteString, ?] = FileIO.fromPath(file)
 
       val result = await(objInTest.createBlob(fileName, "text/plain", 4244, fileReference, src))
 
@@ -610,7 +610,7 @@ class DeskproConnectorISpec
     "return a failure result when bad request response returned from deskpro" in new Setup {
       CreateBlob.stubFailure(BAD_REQUEST)
       val file: java.nio.file.Path   = Paths.get(fileName)
-      val src: Source[ByteString, _] = FileIO.fromPath(file)
+      val src: Source[ByteString, ?] = FileIO.fromPath(file)
 
       val result = await(objInTest.createBlob(fileName, "text/plain", 4244, fileReference, src))
 
@@ -620,7 +620,7 @@ class DeskproConnectorISpec
     "return a failure result when unauthorised response returned from deskpro" in new Setup {
       CreateBlob.stubFailure(UNAUTHORIZED)
       val file: java.nio.file.Path   = Paths.get(fileName)
-      val src: Source[ByteString, _] = FileIO.fromPath(file)
+      val src: Source[ByteString, ?] = FileIO.fromPath(file)
 
       val result = await(objInTest.createBlob(fileName, "text/plain", 4244, fileReference, src))
 

@@ -22,14 +22,14 @@ import scala.concurrent.Future
 import play.api.http.Status.OK
 import play.api.libs.json.Json
 import play.api.mvc.{ControllerComponents, Result}
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import play.api.test.{FakeRequest, Helpers, StubControllerComponentsFactory, StubPlayBodyParsersFactory}
-import uk.gov.hmrc.apiplatformdeskpro.domain.models.{DeskproPerson, OrganisationId, _}
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.{DeskproPerson, OrganisationId, *}
 import uk.gov.hmrc.apiplatformdeskpro.service.OrganisationService
 import uk.gov.hmrc.apiplatformdeskpro.utils.AsyncHmrcSpec
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
+import uk.gov.hmrc.internalauth.client.*
 import uk.gov.hmrc.internalauth.client.Predicate.Permission
-import uk.gov.hmrc.internalauth.client._
 import uk.gov.hmrc.internalauth.client.test.{BackendAuthComponentsStub, StubBehaviour}
 
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
@@ -65,7 +65,7 @@ class OrganisationControllerSpec extends AsyncHmrcSpec with StubControllerCompon
 
   "OrganisationController" should {
     "return 200 with organisation when data returned from service" in new Setup {
-      when(mockService.getOrganisationById(*[OrganisationId])(*)).thenReturn(Future.successful(response))
+      when(mockService.getOrganisationById(*[OrganisationId])(using *)).thenReturn(Future.successful(response))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(GET, s"/organisation/$orgId1").withHeaders("Authorization" -> "123456")
@@ -88,11 +88,11 @@ class OrganisationControllerSpec extends AsyncHmrcSpec with StubControllerCompon
           """
       )
 
-      verify(mockService).getOrganisationById(eqTo(orgId1))(*)
+      verify(mockService).getOrganisationById(eqTo(orgId1))(using *)
     }
 
     "return 404 with organisation when no Data" in new Setup {
-      when(mockService.getOrganisationById(*[OrganisationId])(*)).thenReturn(Future.failed(UpstreamErrorResponse("Not found", 404)))
+      when(mockService.getOrganisationById(*[OrganisationId])(using *)).thenReturn(Future.failed(UpstreamErrorResponse("Not found", 404)))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(GET, s"/organisation/$orgId1").withHeaders("Authorization" -> "123456")
@@ -104,7 +104,7 @@ class OrganisationControllerSpec extends AsyncHmrcSpec with StubControllerCompon
     }
 
     "return 500 with organisation when non 404" in new Setup {
-      when(mockService.getOrganisationById(*[OrganisationId])(*)).thenReturn(Future.failed(UpstreamErrorResponse("Unauthorized", 401)))
+      when(mockService.getOrganisationById(*[OrganisationId])(using *)).thenReturn(Future.failed(UpstreamErrorResponse("Unauthorized", 401)))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(GET, s"/organisation/$orgId1").withHeaders("Authorization" -> "123456")
@@ -131,7 +131,7 @@ class OrganisationControllerSpec extends AsyncHmrcSpec with StubControllerCompon
       val org1 = DeskproOrganisation(orgId1, orgName1, List())
       val org2 = DeskproOrganisation(orgId2, orgName2, List())
 
-      when(mockService.getOrganisationsByEmail(*[LaxEmailAddress])(*))
+      when(mockService.getOrganisationsByEmail(*[LaxEmailAddress])(using *))
         .thenReturn(Future.successful(List(org1, org2)))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
@@ -159,11 +159,11 @@ class OrganisationControllerSpec extends AsyncHmrcSpec with StubControllerCompon
           """
       )
 
-      verify(mockService).getOrganisationsByEmail(eqTo(LaxEmailAddress(personEmail)))(*)
+      verify(mockService).getOrganisationsByEmail(eqTo(LaxEmailAddress(personEmail)))(using *)
     }
 
     "return empty array when no data returned from service" in new Setup {
-      when(mockService.getOrganisationsByEmail(*[LaxEmailAddress])(*))
+      when(mockService.getOrganisationsByEmail(*[LaxEmailAddress])(using *))
         .thenReturn(Future.successful(List.empty))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
@@ -180,7 +180,7 @@ class OrganisationControllerSpec extends AsyncHmrcSpec with StubControllerCompon
     }
 
     "return 500 with when error returned from service" in new Setup {
-      when(mockService.getOrganisationsByEmail(*[LaxEmailAddress])(*))
+      when(mockService.getOrganisationsByEmail(*[LaxEmailAddress])(using *))
         .thenReturn(Future.failed(UpstreamErrorResponse("Error", 500)))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 

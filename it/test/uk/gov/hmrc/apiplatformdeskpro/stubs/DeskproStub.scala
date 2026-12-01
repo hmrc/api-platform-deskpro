@@ -16,9 +16,9 @@
 
 package uk.gov.hmrc.apiplatformdeskpro.stubs
 
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
 
-import play.api.http.Status._
+import play.api.http.Status.*
 import play.api.libs.json.Json
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector.{CreateDeskproTicket, DeskproInactivePerson}
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.{DeskproPerson, DeskproPersonUpdate, OrganisationId}

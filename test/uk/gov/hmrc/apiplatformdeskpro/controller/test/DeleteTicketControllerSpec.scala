@@ -21,14 +21,14 @@ import scala.concurrent.Future
 
 import play.api.http.Status.UNAUTHORIZED
 import play.api.mvc.{ControllerComponents, Result}
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import play.api.test.{FakeRequest, Helpers, StubControllerComponentsFactory, StubPlayBodyParsersFactory}
-import uk.gov.hmrc.apiplatformdeskpro.domain.models._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.*
 import uk.gov.hmrc.apiplatformdeskpro.service.TicketService
 import uk.gov.hmrc.apiplatformdeskpro.utils.AsyncHmrcSpec
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
+import uk.gov.hmrc.internalauth.client.*
 import uk.gov.hmrc.internalauth.client.Predicate.Permission
-import uk.gov.hmrc.internalauth.client._
 import uk.gov.hmrc.internalauth.client.test.{BackendAuthComponentsStub, StubBehaviour}
 
 import uk.gov.hmrc.apiplatform.modules.common.utils.FixedClock
@@ -51,7 +51,7 @@ class DeleteTicketControllerSpec extends AsyncHmrcSpec with StubControllerCompon
     val expectedPredicate = Permission(Resource(ResourceType("api-platform-deskpro"), ResourceLocation("tickets/all")), IAAction("WRITE"))
     "return 200 when ticket deleted successfully" in new Setup {
 
-      when(mockService.deleteTicket(*)(*)).thenReturn(Future.successful(DeskproTicketUpdateSuccess))
+      when(mockService.deleteTicket(*)(using *)).thenReturn(Future.successful(DeskproTicketUpdateSuccess))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(DELETE, s"/test-only/ticket/$ticketId")
@@ -64,7 +64,7 @@ class DeleteTicketControllerSpec extends AsyncHmrcSpec with StubControllerCompon
 
     "return 404 when ticket not found" in new Setup {
 
-      when(mockService.deleteTicket(*)(*)).thenReturn(Future.successful(DeskproTicketUpdateNotFound))
+      when(mockService.deleteTicket(*)(using *)).thenReturn(Future.successful(DeskproTicketUpdateNotFound))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(DELETE, s"/test-only/ticket/$ticketId")
@@ -77,7 +77,7 @@ class DeleteTicketControllerSpec extends AsyncHmrcSpec with StubControllerCompon
 
     "return 500 when failed" in new Setup {
 
-      when(mockService.deleteTicket(*)(*)).thenReturn(Future.successful(DeskproTicketUpdateFailure))
+      when(mockService.deleteTicket(*)(using *)).thenReturn(Future.successful(DeskproTicketUpdateFailure))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(DELETE, s"/test-only/ticket/$ticketId")
