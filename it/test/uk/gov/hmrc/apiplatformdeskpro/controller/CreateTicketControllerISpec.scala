@@ -37,9 +37,9 @@ class CreateTicketControllerISpec extends AsyncHmrcSpec with WireMockSupport wit
 
   trait Setup extends DeskproStub with InternalAuthStub {
 
-    val token                 = "123456"
-    val underTest             = app.injector.instanceOf[CreateTicketController]
-    implicit val appPort: Int = port
+    val token          = "123456"
+    val underTest      = app.injector.instanceOf[CreateTicketController]
+    given appPort: Int = port
   }
 
   "createTicket" should {

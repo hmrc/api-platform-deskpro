@@ -32,7 +32,7 @@ case class GetOrganisationByPersonEmailRequest(
   )
 
 object GetOrganisationByPersonEmailRequest extends QueryPersonRequest {
-  implicit val config: Aux[Json.MacroOptions]        = JsonConfiguration(SnakeCase)
+  given Aux[Json.MacroOptions]                       = JsonConfiguration(SnakeCase)
   given OFormat[GetOrganisationByPersonEmailRequest] = Json.format[GetOrganisationByPersonEmailRequest]
 }
 
@@ -41,8 +41,8 @@ case class GetPersonByEmailRequest(
   )
 
 object GetPersonByEmailRequest extends QueryPersonRequest {
-  implicit val config: Aux[Json.MacroOptions] = JsonConfiguration(SnakeCase)
-  given OFormat[GetPersonByEmailRequest]      = Json.format[GetPersonByEmailRequest]
+  given Aux[Json.MacroOptions]           = JsonConfiguration(SnakeCase)
+  given OFormat[GetPersonByEmailRequest] = Json.format[GetPersonByEmailRequest]
 }
 
 case class UpdateTicketStatusRequest(

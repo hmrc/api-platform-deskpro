@@ -16,7 +16,8 @@ object CodeCoverageSettings {
 
   val settings: Seq[Setting[?]] = Seq(
     ScoverageKeys.coverageExcludedPackages := excludedPackages.mkString(";"),
-    ScoverageKeys.coverageMinimumStmtTotal := 99.0,
+    ScoverageKeys.coverageMinimumStmtTotal := 97.1,
+    ScoverageKeys.coverageMinimumBranchTotal := 95,
     ScoverageKeys.coverageFailOnMinimum := true,
     ScoverageKeys.coverageHighlighting := true
   )

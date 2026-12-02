@@ -39,8 +39,8 @@ import uk.gov.hmrc.apiplatform.modules.common.utils.FixedClock
 class TicketControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFactory with StubPlayBodyParsersFactory with FixedClock {
 
   trait Setup {
-    implicit val hc: HeaderCarrier        = HeaderCarrier()
-    implicit val cc: ControllerComponents = Helpers.stubControllerComponents()
+    given hc: HeaderCarrier        = HeaderCarrier()
+    given cc: ControllerComponents = Helpers.stubControllerComponents()
 
     val mockService       = mock[TicketService]
     val mockStubBehaviour = mock[StubBehaviour]

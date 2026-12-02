@@ -35,7 +35,7 @@ import uk.gov.hmrc.apiplatform.modules.common.utils.FixedClock
 class CreatePersonServiceSpec extends AsyncHmrcSpec with FixedClock {
 
   trait Setup {
-    implicit val hc: HeaderCarrier = HeaderCarrier()
+    given hc: HeaderCarrier = HeaderCarrier()
 
     val mockDeskproConnector: DeskproConnector            = mock[DeskproConnector]
     val mockDeveloperConnector: DeveloperConnector        = mock[DeveloperConnector]

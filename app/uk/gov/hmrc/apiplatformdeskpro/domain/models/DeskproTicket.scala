@@ -30,7 +30,7 @@ object DeskproAttachment {
   def build(response: DeskproAttachmentResponse): DeskproAttachment = {
     DeskproAttachment(response.id, response.blob.filename, response.blob.download_url, response.blob.filesize_readable)
   }
-  implicit val format: OFormat[DeskproAttachment]                   = Json.format[DeskproAttachment]
+  given OFormat[DeskproAttachment]                                  = Json.format[DeskproAttachment]
 }
 
 case class DeskproMessage(
@@ -57,7 +57,7 @@ object DeskproMessage {
     )
   }
 
-  implicit val format: OFormat[DeskproMessage] = Json.format[DeskproMessage]
+  given OFormat[DeskproMessage] = Json.format[DeskproMessage]
 }
 
 case class DeskproTicket(
@@ -98,5 +98,5 @@ object DeskproTicket {
     )
   }
 
-  implicit val format: OFormat[DeskproTicket] = Json.format[DeskproTicket]
+  given OFormat[DeskproTicket] = Json.format[DeskproTicket]
 }

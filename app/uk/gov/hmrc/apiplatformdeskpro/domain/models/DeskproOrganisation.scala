@@ -23,10 +23,10 @@ case class OrganisationId(value: String) extends AnyVal {
 }
 
 object OrganisationId {
-  implicit val format: Format[OrganisationId] = Json.valueFormat[OrganisationId]
+  given Format[OrganisationId] = Json.valueFormat[OrganisationId]
 }
 case class DeskproOrganisation(organisationId: OrganisationId, organisationName: String, people: List[DeskproPerson])
 
 object DeskproOrganisation {
-  implicit val format: OFormat[DeskproOrganisation] = Json.format[DeskproOrganisation]
+  given OFormat[DeskproOrganisation] = Json.format[DeskproOrganisation]
 }

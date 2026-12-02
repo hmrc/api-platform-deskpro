@@ -38,8 +38,8 @@ import uk.gov.hmrc.apiplatform.modules.common.domain.models.ApplicationId
 class CreateTicketControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFactory with StubPlayBodyParsersFactory {
 
   trait Setup {
-    implicit val hc: HeaderCarrier        = HeaderCarrier()
-    implicit val cc: ControllerComponents = Helpers.stubControllerComponents()
+    given hc: HeaderCarrier        = HeaderCarrier()
+    given cc: ControllerComponents = Helpers.stubControllerComponents()
 
     val mockService       = mock[TicketService]
     val mockStubBehaviour = mock[StubBehaviour]

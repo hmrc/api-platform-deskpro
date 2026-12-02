@@ -25,20 +25,19 @@ import play.api.libs.json.*
 import uk.gov.hmrc.apiplatform.modules.common.utils.HmrcSpec
 
 class HttpUrlFormatSpec extends HmrcSpec with Matchers {
-
   "reads should properly read string url" in {
-    HttpUrlFormat.format.reads(JsString("https://127.0.0.1")) shouldBe JsSuccess(new URL("https://127.0.0.1"))
+    HttpUrlFormat.given_Format_URL.reads(JsString("https://127.0.0.1")) shouldBe JsSuccess(new URL("https://127.0.0.1"))
   }
 
   "reads should fail if value is not a string" in {
-    HttpUrlFormat.format.reads(JsNumber(1234)) shouldBe JsError("error.expected.url")
+    HttpUrlFormat.given_Format_URL.reads(JsNumber(1234)) shouldBe JsError("error.expected.url")
   }
 
   "reads should fail if value is not a valid url" in {
-    HttpUrlFormat.format.reads(JsString("invalid-url")) shouldBe JsError("error.expected.url")
+    HttpUrlFormat.given_Format_URL.reads(JsString("invalid-url")) shouldBe JsError("error.expected.url")
   }
 
   "should properly write url" in {
-    HttpUrlFormat.format.writes(new URL("https://127.0.0.1")) shouldBe JsString("https://127.0.0.1")
+    HttpUrlFormat.given_Format_URL.writes(new URL("https://127.0.0.1")) shouldBe JsString("https://127.0.0.1")
   }
 }

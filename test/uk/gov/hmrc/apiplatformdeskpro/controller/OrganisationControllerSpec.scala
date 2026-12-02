@@ -37,8 +37,8 @@ import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
 class OrganisationControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFactory with StubPlayBodyParsersFactory {
 
   trait Setup {
-    implicit val hc: HeaderCarrier        = HeaderCarrier()
-    implicit val cc: ControllerComponents = Helpers.stubControllerComponents()
+    given hc: HeaderCarrier        = HeaderCarrier()
+    given cc: ControllerComponents = Helpers.stubControllerComponents()
 
     val mockService       = mock[OrganisationService]
     val mockStubBehaviour = mock[StubBehaviour]

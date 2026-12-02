@@ -31,10 +31,10 @@ import uk.gov.hmrc.http.client.{HttpClientV2, readSource}
 
 import uk.gov.hmrc.apiplatform.modules.common.services.ClockNow
 
-class UpscanDownloadConnector @Inject() (http: HttpClientV2, val clock: Clock)(implicit materializer: Materializer, val ec: ExecutionContext)
+class UpscanDownloadConnector @Inject() (http: HttpClientV2, val clock: Clock)(using Materializer, ExecutionContext)
     extends ApplicationLogger with ClockNow {
 
-  def stream(downloadUrl: URL)(implicit hc: HeaderCarrier): Future[Source[ByteString, ?]] =
+  def stream(downloadUrl: URL)(using HeaderCarrier): Future[Source[ByteString, ?]] =
     http
       .get(downloadUrl)
       .stream[Source[ByteString, ?]]

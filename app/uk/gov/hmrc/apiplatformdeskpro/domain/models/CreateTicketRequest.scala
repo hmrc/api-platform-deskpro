@@ -39,5 +39,5 @@ case class CreateTicketRequest(
   )
 
 object CreateTicketRequest {
-  implicit val createTicketFormat: OFormat[CreateTicketRequest] = Json.format[CreateTicketRequest]
+  given OFormat[CreateTicketRequest] = Json.format[CreateTicketRequest]
 }

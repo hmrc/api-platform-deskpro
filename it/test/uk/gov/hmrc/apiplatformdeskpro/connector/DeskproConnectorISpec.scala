@@ -52,7 +52,7 @@ class DeskproConnectorISpec
       .overrides(bind[Clock].toInstance(FixedClock.clock))
       .build()
 
-  implicit val hc: HeaderCarrier = HeaderCarrier()
+  given hc: HeaderCarrier = HeaderCarrier()
 
   trait Setup extends DeskproStub {
 

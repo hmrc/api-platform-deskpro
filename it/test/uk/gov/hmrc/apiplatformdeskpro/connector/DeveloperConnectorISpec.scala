@@ -50,7 +50,7 @@ class DeveloperConnectorISpec extends AsyncHmrcSpec
 
     val objInTest: DeveloperConnector = app.injector.instanceOf[DeveloperConnector]
 
-    implicit val hc: HeaderCarrier = HeaderCarrier()
+    given hc: HeaderCarrier = HeaderCarrier()
 
     def stubGetDevelopersSuccess() = {
       stubFor(

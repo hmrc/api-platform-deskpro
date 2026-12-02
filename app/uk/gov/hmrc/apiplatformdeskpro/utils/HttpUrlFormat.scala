@@ -23,7 +23,7 @@ import play.api.libs.json.*
 
 object HttpUrlFormat {
 
-  implicit val format: Format[URL] = new Format[URL] {
+  given Format[URL] = new Format[URL] {
 
     override def reads(json: JsValue): JsResult[URL] = json match {
       case JsString(s) =>

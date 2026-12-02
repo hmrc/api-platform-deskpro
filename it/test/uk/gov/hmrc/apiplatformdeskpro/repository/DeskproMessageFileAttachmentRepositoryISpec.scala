@@ -36,7 +36,7 @@ class DeskproMessageFileAttachmentRepositoryISpec extends AsyncHmrcSpec
     with DefaultPlayMongoRepositorySupport[DeskproMessageFileAttachment]
     with FixedClock {
 
-  implicit val materializer: Materializer = NoMaterializer
+  given materializer: Materializer = NoMaterializer
 
   private val messageFileAttachmentRepo                                                = new DeskproMessageFileAttachmentRepository(mongoComponent, FixedClock.clock)
   override protected val repository: PlayMongoRepository[DeskproMessageFileAttachment] = messageFileAttachmentRepo

@@ -30,7 +30,7 @@ import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
 class OrganisationServiceSpec extends AsyncHmrcSpec {
 
   trait Setup {
-    implicit val hc: HeaderCarrier = HeaderCarrier()
+    given hc: HeaderCarrier = HeaderCarrier()
 
     val mockDeskproConnector: DeskproConnector = mock[DeskproConnector]
     val underTest                              = new OrganisationService(mockDeskproConnector)

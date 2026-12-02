@@ -29,7 +29,7 @@ import uk.gov.hmrc.internalauth.client.{BackendAuthComponents, *}
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 
 @Singleton
-class CreateTicketController @Inject() (ticketService: TicketService, cc: ControllerComponents, auth: BackendAuthComponents)(implicit val ec: ExecutionContext)
+class CreateTicketController @Inject() (ticketService: TicketService, cc: ControllerComponents, auth: BackendAuthComponents)(using ExecutionContext)
     extends BackendController(cc)
     with ApplicationLogger with JsonUtils {
 

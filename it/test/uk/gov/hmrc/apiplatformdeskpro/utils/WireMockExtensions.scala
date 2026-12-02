@@ -19,20 +19,19 @@ package uk.gov.hmrc.apiplatformdeskpro.utils
 import com.github.tomakehurst.wiremock.client.{MappingBuilder, ResponseDefinitionBuilder}
 
 trait WireMockExtensions {
+  import com.github.tomakehurst.wiremock.client.WireMock._
+  import play.api.libs.json._
 
-  implicit class withJsonRequestBodySyntax(bldr: MappingBuilder) {
-    import com.github.tomakehurst.wiremock.client.WireMock._
-    import play.api.libs.json._
+  extension (bldr: MappingBuilder) {
 
-    def withJsonRequestBody[T](t: T)(implicit writes: Writes[T]): MappingBuilder = {
+    def withJsonRequestBody[T](t: T)(using Writes[T]): MappingBuilder = {
       bldr.withRequestBody(equalTo(Json.toJson(t).toString))
     }
   }
 
-  implicit class withJsonBodySyntax(builder: ResponseDefinitionBuilder) {
-    import play.api.libs.json._
+  extension (builder: ResponseDefinitionBuilder) {
 
-    def withJsonBody[T](t: T)(implicit writes: Writes[T]): ResponseDefinitionBuilder = {
+    def withJsonBody[T](t: T)(using Writes[T]): ResponseDefinitionBuilder = {
       builder.withBody(Json.toJson(t).toString)
     }
   }

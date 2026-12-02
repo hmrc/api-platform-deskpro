@@ -31,13 +31,13 @@ import uk.gov.hmrc.http.{HeaderCarrier, StringContextOps}
 import uk.gov.hmrc.apiplatform.modules.common.services.ClockNow
 import uk.gov.hmrc.thirdpartyorchestrator.connectors.{ApiName, ConnectorMetrics}
 
-class DeveloperConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics: ConnectorMetrics, val clock: Clock)(implicit val ec: ExecutionContext)
+class DeveloperConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics: ConnectorMetrics, val clock: Clock)(using ExecutionContext)
     extends ApplicationLogger with ClockNow {
 
   lazy val serviceBaseUrl: String = config.thirdPartyDeveloperUrl
   val api                         = ApiName("third-party-developer")
 
-  def searchDevelopers(daysToLookBack: Option[Int] = None)(implicit hc: HeaderCarrier): Future[List[RegisteredUser]] = metrics.record(api) {
+  def searchDevelopers(daysToLookBack: Option[Int] = None)(using HeaderCarrier): Future[List[RegisteredUser]] = metrics.record(api) {
     val queryParams = daysToLookBack match {
       case Some(days) => Seq(
           "status"       -> "VERIFIED",

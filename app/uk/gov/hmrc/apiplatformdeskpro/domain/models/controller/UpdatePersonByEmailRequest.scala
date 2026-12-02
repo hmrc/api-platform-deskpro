@@ -23,5 +23,5 @@ import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
 case class UpdatePersonByEmailRequest(email: LaxEmailAddress, name: String)
 
 object UpdatePersonByEmailRequest {
-  implicit val updatePersonByEmailRequest: OFormat[UpdatePersonByEmailRequest] = Json.format[UpdatePersonByEmailRequest]
+  given OFormat[UpdatePersonByEmailRequest] = Json.format[UpdatePersonByEmailRequest]
 }

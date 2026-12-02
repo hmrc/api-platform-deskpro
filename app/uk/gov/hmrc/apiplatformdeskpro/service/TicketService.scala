@@ -42,12 +42,12 @@ class TicketService @Inject() (
     uploadedFileRepository: UploadedFileRepository,
     config: AppConfig,
     val clock: Clock
-  )(implicit val ec: ExecutionContext
+  )(using ExecutionContext
   ) extends ApplicationLogger with ClockNow {
 
   private val ET = EitherTHelper.make[DeskproTicketCreationFailed]
 
-  def submitTicket(request: CreateTicketRequest)(implicit hc: HeaderCarrier): Future[Either[DeskproTicketCreationFailed, DeskproTicketCreated]] = {
+  def submitTicket(request: CreateTicketRequest)(using HeaderCarrier): Future[Either[DeskproTicketCreationFailed, DeskproTicketCreated]] = {
     (
       for {
         uploadedFiles      <- ET.liftF(getUploadedFileDetails(request.attachments))
@@ -90,18 +90,18 @@ class TicketService @Inject() (
     )
   }
 
-  def getTicketsForPerson(personEmail: LaxEmailAddress, status: Option[String])(implicit hc: HeaderCarrier): Future[List[DeskproTicket]] = {
+  def getTicketsForPerson(personEmail: LaxEmailAddress, status: Option[String])(using HeaderCarrier): Future[List[DeskproTicket]] = {
     for {
       personId       <- personService.getPersonIdForEmail(personEmail)
       ticketResponse <- deskproConnector.getTicketsForPersonId(personId, status)
     } yield ticketResponse.data.map(response => DeskproTicket.build(response, List.empty, List.empty))
   }
 
-  def batchFetchTicket(ticketId: Int)(implicit hc: HeaderCarrier): Future[Option[DeskproTicket]] = {
+  def batchFetchTicket(ticketId: Int)(using HeaderCarrier): Future[Option[DeskproTicket]] = {
     deskproConnector.batchFetchTicket(ticketId) map { response => DeskproTicket.build(response.responses.ticket, response.responses.messages, response.responses.attachments) }
   }
 
-  def createMessage(ticketId: Int, request: CreateTicketResponseRequest)(implicit hc: HeaderCarrier): Future[DeskproCreateMessageResponse] = {
+  def createMessage(ticketId: Int, request: CreateTicketResponseRequest)(using HeaderCarrier): Future[DeskproCreateMessageResponse] = {
     for {
       uploadedFiles       <- getUploadedFileDetails(request.attachments)
       messageWithWarnings  = FileAttachmentWarnings.addMessageFileUploadWarnings(request.message, request.attachments, uploadedFiles)
@@ -139,7 +139,7 @@ class TicketService @Inject() (
     } yield uploadFiles.flatten
   }
 
-  private def recheckUploadedFiles(maybeMessage: Option[DeskproMessageFileAttachment], previousUploadedFiles: List[UploadedFile])(implicit hc: HeaderCarrier)
+  private def recheckUploadedFiles(maybeMessage: Option[DeskproMessageFileAttachment], previousUploadedFiles: List[UploadedFile])(using HeaderCarrier)
       : Future[Option[List[UploadedFile]]] = {
     maybeMessage match {
       case Some(message) => {
@@ -153,7 +153,7 @@ class TicketService @Inject() (
     }
   }
 
-  def updateMessageAttachmentsIfRequired(fileReference: String, maybeBlobDetails: Option[BlobDetails])(implicit hc: HeaderCarrier): Future[DeskproTicketMessageResult] = {
+  def updateMessageAttachmentsIfRequired(fileReference: String, maybeBlobDetails: Option[BlobDetails])(using HeaderCarrier): Future[DeskproTicketMessageResult] = {
     for {
       maybeMessage  <- deskproMessageFileAttachmentRepository.fetchByFileReference(fileReference)
       uploadedFiles <- maybeMessage match {
@@ -168,7 +168,7 @@ class TicketService @Inject() (
       maybeMessage: Option[DeskproMessageFileAttachment],
       uploadedFiles: List[UploadedFile],
       maybeBlobDetails: Option[BlobDetails]
-    )(implicit hc: HeaderCarrier
+    )(using HeaderCarrier
     ): Future[DeskproTicketMessageResult] = {
     maybeMessage match {
       case Some(messageFileAttachment) => updateMessage(messageFileAttachment, uploadedFiles, maybeBlobDetails)
@@ -180,7 +180,7 @@ class TicketService @Inject() (
       messageFileAttachment: DeskproMessageFileAttachment,
       uploadedFiles: List[UploadedFile],
       maybeBlobDetails: Option[BlobDetails]
-    )(implicit hc: HeaderCarrier
+    )(using HeaderCarrier
     ): Future[DeskproTicketMessageResult] = {
     logger.info(s"Updating message for ticketId: ${messageFileAttachment.ticketId}, messageId: ${messageFileAttachment.messageId}")
 
@@ -198,7 +198,7 @@ class TicketService @Inject() (
     } yield result
   }
 
-  def deleteTicket(ticketId: Int)(implicit hc: HeaderCarrier): Future[DeskproTicketUpdateResult] = {
+  def deleteTicket(ticketId: Int)(using HeaderCarrier): Future[DeskproTicketUpdateResult] = {
     deskproConnector.deleteTicket(ticketId)
   }
 }

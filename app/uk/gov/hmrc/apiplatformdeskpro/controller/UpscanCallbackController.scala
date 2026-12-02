@@ -31,7 +31,7 @@ import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 class UpscanCallbackController @Inject() (
     upscanCallbackDispatcher: UpscanCallbackDispatcher,
     cc: ControllerComponents
-  )(implicit val ec: ExecutionContext
+  )(using ExecutionContext
   ) extends BackendController(cc)
     with ApplicationLogger with JsonUtils {
 

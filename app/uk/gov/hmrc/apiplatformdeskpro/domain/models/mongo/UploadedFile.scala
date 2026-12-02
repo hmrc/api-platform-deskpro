@@ -51,13 +51,13 @@ object UploadStatus {
 
   import uk.gov.hmrc.play.json.Union
 
-  implicit val urlFormat: Format[URL] = HttpUrlFormat.format
+  given Format[URL] = HttpUrlFormat.given_Format_URL
 
-  private implicit val formatFailed: OFormat[Failed]                               = Json.format[Failed]
-  private implicit val formatFailedUploadToDeskpro: OFormat[FailedUploadToDeskpro] = Json.format[FailedUploadToDeskpro]
-  private implicit val formatUploadedSuccessfully: OFormat[UploadedSuccessfully]   = Json.format[UploadedSuccessfully]
+  given OFormat[Failed]                = Json.format[Failed]
+  given OFormat[FailedUploadToDeskpro] = Json.format[FailedUploadToDeskpro]
+  given OFormat[UploadedSuccessfully]  = Json.format[UploadedSuccessfully]
 
-  implicit val format: OFormat[UploadStatus] = Union.from[UploadStatus]("uploadStatus")
+  given OFormat[UploadStatus] = Union.from[UploadStatus]("uploadStatus")
     .and[Failed]("Failed")
     .and[FailedUploadToDeskpro]("FailedUploadToDeskpro")
     .and[UploadedSuccessfully]("UploadedSuccessfully")
@@ -67,12 +67,12 @@ object UploadStatus {
 case class BlobDetails(blobId: Int, blobAuth: String)
 
 object BlobDetails {
-  implicit val format: OFormat[BlobDetails] = Json.format[BlobDetails]
+  given OFormat[BlobDetails] = Json.format[BlobDetails]
 }
 
 case class UploadedFile(fileReference: String, uploadStatus: UploadStatus, createdAt: Instant)
 
 object UploadedFile {
-  implicit val formatInstant: Format[Instant] = MongoJavatimeFormats.instantFormat
-  implicit val format: OFormat[UploadedFile]  = Json.format[UploadedFile]
+  given Format[Instant]       = MongoJavatimeFormats.instantFormat
+  given OFormat[UploadedFile] = Json.format[UploadedFile]
 }

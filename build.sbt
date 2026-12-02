@@ -23,7 +23,7 @@ lazy val microservice = Project("api-platform-deskpro", file("."))
     // suppress warnings in generated routes files
     scalacOptions += "-Wconf:src=routes/.*:s",
   )
-  .settings(CodeCoverageSettings.settings: _*)
+  .settings(CodeCoverageSettings.settings*)
 
 lazy val it = (project in file("it"))
   .enablePlugins(PlayScala)

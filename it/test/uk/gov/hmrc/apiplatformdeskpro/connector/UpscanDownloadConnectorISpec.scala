@@ -49,12 +49,12 @@ class UpscanDownloadConnectorISpec
       .overrides(bind[Clock].toInstance(FixedClock.clock))
       .build()
 
-  implicit val hc: HeaderCarrier = HeaderCarrier()
+  given hc: HeaderCarrier = HeaderCarrier()
 
   trait Setup extends DeskproStub {
 
-    val objInTest: UpscanDownloadConnector  = app.injector.instanceOf[UpscanDownloadConnector]
-    implicit val materializer: Materializer = app.injector.instanceOf[Materializer]
+    val objInTest: UpscanDownloadConnector = app.injector.instanceOf[UpscanDownloadConnector]
+    given Materializer                     = app.injector.instanceOf[Materializer]
 
   }
 

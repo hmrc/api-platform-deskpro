@@ -28,9 +28,9 @@ import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
 
 @Singleton
-class OrganisationService @Inject() (deskproConnector: DeskproConnector)(implicit val ec: ExecutionContext) extends ApplicationLogger {
+class OrganisationService @Inject() (deskproConnector: DeskproConnector)(using ExecutionContext) extends ApplicationLogger {
 
-  def getOrganisationById(organisationId: OrganisationId)(implicit hc: HeaderCarrier): Future[DeskproOrganisation] = {
+  def getOrganisationById(organisationId: OrganisationId)(using HeaderCarrier): Future[DeskproOrganisation] = {
 
     for {
       orgResponse    <- deskproConnector.getOrganisationById(organisationId)
@@ -40,7 +40,7 @@ class OrganisationService @Inject() (deskproConnector: DeskproConnector)(implici
     } yield DeskproOrganisation(organisationId, org.name, people)
   }
 
-  private def getAllPeople(organisationId: OrganisationId)(implicit hc: HeaderCarrier): Future[List[DeskproPersonResponse]] = {
+  private def getAllPeople(organisationId: OrganisationId)(using HeaderCarrier): Future[List[DeskproPersonResponse]] = {
     deskproConnector.getPeopleByOrganisationId(organisationId).flatMap(peopleResponse =>
       if (peopleResponse.meta.pagination.totalPages > 1) {
         Future.sequence(
@@ -51,7 +51,7 @@ class OrganisationService @Inject() (deskproConnector: DeskproConnector)(implici
     )
   }
 
-  def getOrganisationsByEmail(email: LaxEmailAddress)(implicit hc: HeaderCarrier): Future[List[DeskproOrganisation]] = {
+  def getOrganisationsByEmail(email: LaxEmailAddress)(using HeaderCarrier): Future[List[DeskproOrganisation]] = {
     deskproConnector.getOrganisationsForPersonEmail(email)
       .map { organisationWrapper =>
         organisationWrapper.linked.organisations.values.map { org =>

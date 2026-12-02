@@ -25,5 +25,5 @@ import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
 case class CreateTicketResponseRequest(userEmail: LaxEmailAddress, message: String, status: TicketStatus, attachments: List[FileAttachment] = List.empty)
 
 object CreateTicketResponseRequest {
-  implicit val createTicketResponseRequestFormat: OFormat[CreateTicketResponseRequest] = Json.format[CreateTicketResponseRequest]
+  given OFormat[CreateTicketResponseRequest] = Json.format[CreateTicketResponseRequest]
 }
