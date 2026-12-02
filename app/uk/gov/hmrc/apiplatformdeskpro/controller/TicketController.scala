@@ -21,16 +21,16 @@ import scala.concurrent.ExecutionContext
 
 import play.api.libs.json.Json
 import play.api.mvc.{Action, AnyContent, ControllerComponents, Result, Results}
-import uk.gov.hmrc.apiplatformdeskpro.domain.models._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.*
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.controller.{CreateTicketResponseRequest, GetTicketsByEmailRequest}
 import uk.gov.hmrc.apiplatformdeskpro.service.TicketService
 import uk.gov.hmrc.apiplatformdeskpro.utils.ApplicationLogger
 import uk.gov.hmrc.http.UpstreamErrorResponse
-import uk.gov.hmrc.internalauth.client._
+import uk.gov.hmrc.internalauth.client.*
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 
 @Singleton
-class TicketController @Inject() (ticketService: TicketService, cc: ControllerComponents, auth: BackendAuthComponents)(implicit val ec: ExecutionContext)
+class TicketController @Inject() (ticketService: TicketService, cc: ControllerComponents, auth: BackendAuthComponents)(using ExecutionContext)
     extends BackendController(cc)
     with ApplicationLogger with JsonUtils {
 
@@ -46,10 +46,10 @@ class TicketController @Inject() (ticketService: TicketService, cc: ControllerCo
     }
 
   private def personNotFoundRecovery: PartialFunction[Throwable, Result] = {
-    case pnf: DeskproPersonNotFound =>
+    case _: DeskproPersonNotFound =>
       val tickets: List[DeskproTicket] = List.empty
       Ok(Json.toJson(tickets)) // Return empty list if person not found
-    case e: Throwable               =>
+    case e: Throwable             =>
       logger.error(s"Error occurred: ${e.getMessage}", e)
       handleException(e)
   }
@@ -70,7 +70,7 @@ class TicketController @Inject() (ticketService: TicketService, cc: ControllerCo
       implicit request: AuthenticatedRequest[AnyContent, Unit] =>
         withJsonBodyFromAnyContent[CreateTicketResponseRequest] { parsedRequest =>
           ticketService.createMessage(ticketId, parsedRequest)
-            .map { msg =>
+            .map { _ =>
               Ok
             } recover recovery
         }

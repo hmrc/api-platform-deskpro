@@ -39,13 +39,13 @@ class CreatePersonService @Inject() (
     developerConnector: DeveloperConnector,
     config: AppConfig,
     val clock: Clock
-  )(implicit val ec: ExecutionContext
+  )(using ExecutionContext
   ) extends ApplicationLogger with ClockNow {
 
-  implicit val hc: HeaderCarrier = HeaderCarrier()
-  val daysToLookBackInNormalRun  = 31
+  given hc: HeaderCarrier       = HeaderCarrier()
+  val daysToLookBackInNormalRun = 31
 
-  def pushNewUsersToDeskpro()(implicit ec: ExecutionContext): Future[Unit] = {
+  def pushNewUsersToDeskpro()(using ExecutionContext): Future[Unit] = {
     val maybeDaysToLookBack = if (config.initialImport) None else Some(daysToLookBackInNormalRun)
     for {
       users          <- developerConnector.searchDevelopers(maybeDaysToLookBack)
@@ -64,7 +64,7 @@ class CreatePersonService @Inject() (
       .map(filteredUsers => { logger.info(s"${filteredUsers.size} user(s) to migrate"); filteredUsers })
   }
 
-  final def batchFutures[I](batchSize: Int, batchPause: Int, fn: I => Future[(UserId, DeskproPersonCreationResult)])(input: Seq[I])(implicit ec: ExecutionContext): Future[Unit] = {
+  final def batchFutures[I](batchSize: Int, batchPause: Int, fn: I => Future[(UserId, DeskproPersonCreationResult)])(input: Seq[I])(using ExecutionContext): Future[Unit] = {
     input.splitAt(batchSize) match {
       case (Nil, Nil)                       => Future.successful(())
       case (doNow: Seq[I], doLater: Seq[I]) =>
@@ -80,7 +80,7 @@ class CreatePersonService @Inject() (
     }
   }
 
-  private def pushUserToDeskpro(user: RegisteredUser)(implicit ec: ExecutionContext): Future[(UserId, DeskproPersonCreationResult)] = {
+  private def pushUserToDeskpro(user: RegisteredUser)(using ExecutionContext): Future[(UserId, DeskproPersonCreationResult)] = {
     for {
       deskproResult <- deskproConnector.createPerson(user.userId, s"${user.firstName} ${user.lastName}", user.email.text)
       _             <- handleDeskproResult(user, deskproResult)

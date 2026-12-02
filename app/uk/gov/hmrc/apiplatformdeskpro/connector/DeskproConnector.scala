@@ -25,24 +25,25 @@ import org.apache.pekko.stream.scaladsl.Source
 import org.apache.pekko.util.ByteString
 
 import play.api.http.HeaderNames.AUTHORIZATION
-import play.api.http.Status._
+import play.api.http.Status.*
 import play.api.libs.json.{JsString, JsValue, Json}
+import play.api.libs.ws.{JsonBodyWritables, WSBodyWritables}
 import play.api.mvc.MultipartFormData
 import uk.gov.hmrc.apiplatformdeskpro.config.AppConfig
-import uk.gov.hmrc.apiplatformdeskpro.domain.models._
-import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.*
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector.*
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.mongo.BlobDetails
 import uk.gov.hmrc.apiplatformdeskpro.utils.ApplicationLogger
-import uk.gov.hmrc.http.HttpReads.Implicits._
+import uk.gov.hmrc.http.HttpReads.Implicits.*
 import uk.gov.hmrc.http.client.HttpClientV2
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, StringContextOps}
-import uk.gov.hmrc.play.http.metrics.common.API
 
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.{LaxEmailAddress, UserId}
 import uk.gov.hmrc.apiplatform.modules.common.services.ClockNow
+import uk.gov.hmrc.thirdpartyorchestrator.connectors.{ApiName, ConnectorMetrics}
 
-class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics: ConnectorMetrics, val clock: Clock)(implicit val ec: ExecutionContext)
-    extends ApplicationLogger with ClockNow {
+class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics: ConnectorMetrics, val clock: Clock)(using ExecutionContext)
+    extends JsonBodyWritables with WSBodyWritables with ApplicationLogger with ClockNow {
 
   val DESKPRO_QUERY_HEADER = "X-Deskpro-Api-Get-Query-Body"
 
@@ -50,9 +51,9 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
   val DESKPRO_QUERY_MODE_ON = "1"
 
   lazy val serviceBaseUrl: String = config.deskproUrl
-  val api: API                    = API("deskpro")
+  val api: ApiName                = ApiName("deskpro")
 
-  def createTicket(deskproTicket: CreateDeskproTicket)(implicit hc: HeaderCarrier): Future[Either[DeskproTicketCreationFailed, DeskproTicketCreated]] = metrics.record(api) {
+  def createTicket(deskproTicket: CreateDeskproTicket)(using HeaderCarrier): Future[Either[DeskproTicketCreationFailed, DeskproTicketCreated]] = metrics.record(api) {
     http.post(url"${requestUrl("/api/v2/tickets")}")
       .withProxy
       .withBody(Json.toJson(deskproTicket))
@@ -79,7 +80,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
       )
   }
 
-  def createPerson(userId: UserId, name: String, email: String)(implicit hc: HeaderCarrier): Future[DeskproPersonCreationResult] = metrics.record(api) {
+  def createPerson(userId: UserId, name: String, email: String)(using HeaderCarrier): Future[DeskproPersonCreationResult] = metrics.record(api) {
     http
       .post(url"${requestUrl("/api/v2/people")}")
       .withProxy
@@ -104,7 +105,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
       )
   }
 
-  def updatePerson(personId: Int, name: String)(implicit hc: HeaderCarrier): Future[DeskproPersonUpdateResult] = metrics.record(api) {
+  def updatePerson(personId: Int, name: String)(using HeaderCarrier): Future[DeskproPersonUpdateResult] = metrics.record(api) {
     http
       .put(url"${requestUrl(s"/api/v2/people/${personId}")}")
       .withProxy
@@ -126,7 +127,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
       )
   }
 
-  def getPeopleByOrganisationId(organisationId: OrganisationId, pageWanted: Int = 1)(implicit hc: HeaderCarrier): Future[DeskproPeopleResponse] = metrics.record(api) {
+  def getPeopleByOrganisationId(organisationId: OrganisationId, pageWanted: Int = 1)(using HeaderCarrier): Future[DeskproPeopleResponse] = metrics.record(api) {
     val queryParams = Seq("organization" -> organisationId, "count" -> 200, "page" -> pageWanted)
     http
       .get(url"${requestUrl(s"/api/v2/people")}?$queryParams")
@@ -135,7 +136,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
       .execute[DeskproPeopleResponse]
   }
 
-  def markPersonInactive(personId: Int)(implicit hc: HeaderCarrier): Future[DeskproPersonUpdateResult] = metrics.record(api) {
+  def markPersonInactive(personId: Int)(using HeaderCarrier): Future[DeskproPersonUpdateResult] = metrics.record(api) {
     http
       .put(url"${requestUrl(s"/api/v2/people/$personId")}")
       .withProxy
@@ -165,7 +166,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
       )
     )
 
-  def getOrganisationById(organisationId: OrganisationId)(implicit hc: HeaderCarrier): Future[DeskproOrganisationWrapperResponse] = metrics.record(api) {
+  def getOrganisationById(organisationId: OrganisationId)(using HeaderCarrier): Future[DeskproOrganisationWrapperResponse] = metrics.record(api) {
     http
       .get(url"${requestUrl(s"/api/v2/organizations/$organisationId")}")
       .withProxy
@@ -173,15 +174,15 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
       .execute[DeskproOrganisationWrapperResponse]
   }
 
-  def getOrganisationsForPersonEmail(email: LaxEmailAddress)(implicit hc: HeaderCarrier): Future[DeskproLinkedOrganisationWrapper] = {
+  def getOrganisationsForPersonEmail(email: LaxEmailAddress)(using HeaderCarrier): Future[DeskproLinkedOrganisationWrapper] = {
     queryPersonForEmail(Json.toJson(GetOrganisationByPersonEmailRequest(email.text)))
   }
 
-  def getPersonForEmail(email: LaxEmailAddress)(implicit hc: HeaderCarrier): Future[DeskproLinkedOrganisationWrapper] = {
+  def getPersonForEmail(email: LaxEmailAddress)(using HeaderCarrier): Future[DeskproLinkedOrganisationWrapper] = {
     queryPersonForEmail(Json.toJson(GetPersonByEmailRequest(email.text)))
   }
 
-  private def queryPersonForEmail(requestBody: JsValue)(implicit hc: HeaderCarrier): Future[DeskproLinkedOrganisationWrapper] = {
+  private def queryPersonForEmail(requestBody: JsValue)(using HeaderCarrier): Future[DeskproLinkedOrganisationWrapper] = {
     metrics.record(api) {
       http
         .post(url"${requestUrl(s"/api/v2/people")}")
@@ -193,7 +194,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
     }
   }
 
-  def getTicketsForPersonId(personId: Int, maybeStatus: Option[String], orderBy: String = "date_status", orderDir: String = "desc", pageWanted: Int = 1)(implicit hc: HeaderCarrier)
+  def getTicketsForPersonId(personId: Int, maybeStatus: Option[String], orderBy: String = "date_status", orderDir: String = "desc", pageWanted: Int = 1)(using HeaderCarrier)
       : Future[DeskproTicketsWrapperResponse] =
     metrics.record(api) {
       val queryParams = maybeStatus match {
@@ -207,7 +208,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
         .execute[DeskproTicketsWrapperResponse]
     }
 
-  def fetchTicket(ticketId: Int)(implicit hc: HeaderCarrier): Future[Option[DeskproTicketWrapperResponse]] = metrics.record(api) {
+  def fetchTicket(ticketId: Int)(using HeaderCarrier): Future[Option[DeskproTicketWrapperResponse]] = metrics.record(api) {
     http
       .get(url"${requestUrl(s"/api/v2/tickets/$ticketId")}")
       .withProxy
@@ -216,7 +217,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
 
   }
 
-  def updateTicketStatus(ticketId: Int, status: TicketStatus)(implicit hc: HeaderCarrier): Future[DeskproTicketUpdateResult] = metrics.record(api) {
+  def updateTicketStatus(ticketId: Int, status: TicketStatus)(using HeaderCarrier): Future[DeskproTicketUpdateResult] = metrics.record(api) {
     http
       .put(url"${requestUrl(s"/api/v2/tickets/$ticketId")}")
       .withProxy
@@ -239,7 +240,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
 
   }
 
-  def deleteTicket(ticketId: Int)(implicit hc: HeaderCarrier): Future[DeskproTicketUpdateResult] = metrics.record(api) {
+  def deleteTicket(ticketId: Int)(using HeaderCarrier): Future[DeskproTicketUpdateResult] = metrics.record(api) {
     http
       .delete(url"${requestUrl(s"/api/v2/tickets/$ticketId")}")
       .withProxy
@@ -261,19 +262,19 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
 
   }
 
-  def getTicketMessages(ticketId: Int, orderBy: String = "date_created", orderDir: String = "desc", pageWanted: Int = 1)(implicit hc: HeaderCarrier)
-      : Future[DeskproMessagesWrapperResponse] = metrics.record(api) {
-    val queryParams = Seq("count" -> 200, "page" -> pageWanted, "order_by" -> orderBy, "order_dir" -> orderDir)
+  def getTicketMessages(ticketId: Int, orderBy: String = "date_created", orderDir: String = "desc", pageWanted: Int = 1)(using HeaderCarrier): Future[DeskproMessagesWrapperResponse] =
     metrics.record(api) {
-      http
-        .get(url"${requestUrl(s"/api/v2/tickets/$ticketId/messages")}?$queryParams")
-        .withProxy
-        .setHeader(AUTHORIZATION -> config.deskproApiKey)
-        .execute[DeskproMessagesWrapperResponse]
+      val queryParams = Seq("count" -> 200, "page" -> pageWanted, "order_by" -> orderBy, "order_dir" -> orderDir)
+      metrics.record(api) {
+        http
+          .get(url"${requestUrl(s"/api/v2/tickets/$ticketId/messages")}?$queryParams")
+          .withProxy
+          .setHeader(AUTHORIZATION -> config.deskproApiKey)
+          .execute[DeskproMessagesWrapperResponse]
+      }
     }
-  }
 
-  def batchFetchTicket(ticketId: Int, orderBy: String = "date_created", orderDir: String = "desc", pageWanted: Int = 1)(implicit hc: HeaderCarrier): Future[BatchResponse] =
+  def batchFetchTicket(ticketId: Int, orderBy: String = "date_created", orderDir: String = "desc", pageWanted: Int = 1)(using HeaderCarrier): Future[BatchResponse] =
     metrics.record(api) {
       val batchRequest = BatchRequest(
         BatchTicketRequest(
@@ -290,10 +291,9 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
         .execute[BatchResponse]
     }
 
-  def createBlob(fileName: String, fileType: String, fileSize: Long, fileReference: String, src: Source[ByteString, _])(implicit hc: HeaderCarrier)
-      : Future[DeskproBlobCreationResult] = {
+  def createBlob(fileName: String, fileType: String, fileSize: Long, fileReference: String, src: Source[ByteString, ?])(using HeaderCarrier): Future[DeskproBlobCreationResult] = {
 
-    val filePart: MultipartFormData.Part[Source[ByteString, _]] = MultipartFormData.FilePart(
+    val filePart: MultipartFormData.Part[Source[ByteString, ?]] = MultipartFormData.FilePart(
       "file",
       fileName,
       Some(fileType),
@@ -333,7 +333,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
     }
   }
 
-  def createMessage(ticketId: Int, userEmail: String, message: String)(implicit hc: HeaderCarrier): Future[DeskproCreateMessageWrapperResponse] = metrics.record(api) {
+  def createMessage(ticketId: Int, userEmail: String, message: String)(using HeaderCarrier): Future[DeskproCreateMessageWrapperResponse] = metrics.record(api) {
     http
       .post(url"${requestUrl(s"/api/v2/tickets/$ticketId/messages")}")
       .withProxy
@@ -343,7 +343,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
 
   }
 
-  def createMessageWithAttachments(ticketId: Int, userEmail: LaxEmailAddress, message: String, attachmentDetails: List[BlobDetails])(implicit hc: HeaderCarrier)
+  def createMessageWithAttachments(ticketId: Int, userEmail: LaxEmailAddress, message: String, attachmentDetails: List[BlobDetails])(using HeaderCarrier)
       : Future[DeskproCreateMessageWrapperResponse] =
     metrics.record(api) {
       val attachments    = attachmentDetails.map(details => (details.blobId.toString() -> AttachmentRequest(details.blobAuth))).toMap
@@ -357,7 +357,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
         .execute[DeskproCreateMessageWrapperResponse]
     }
 
-  def getMessageAttachments(ticketId: Int, messageId: Int)(implicit hc: HeaderCarrier): Future[DeskproAttachmentsWrapperResponse] = {
+  def getMessageAttachments(ticketId: Int, messageId: Int)(using HeaderCarrier): Future[DeskproAttachmentsWrapperResponse] = {
     val queryParams = Seq("count" -> 200)
     metrics.record(api) {
       http
@@ -368,7 +368,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
     }
   }
 
-  def getMessage(ticketId: Int, messageId: Int)(implicit hc: HeaderCarrier): Future[DeskproMessageWrapperResponse] = {
+  def getMessage(ticketId: Int, messageId: Int)(using HeaderCarrier): Future[DeskproMessageWrapperResponse] = {
     metrics.record(api) {
       http
         .get(url"${requestUrl(s"/api/v2/tickets/$ticketId/messages/$messageId")}")
@@ -384,7 +384,7 @@ class DeskproConnector @Inject() (http: HttpClientV2, config: AppConfig, metrics
       message: String,
       existingAttachments: List[DeskproAttachmentResponse],
       blobDetails: Option[BlobDetails]
-    )(implicit hc: HeaderCarrier
+    )(using HeaderCarrier
     ): Future[DeskproTicketMessageResult] = {
     val existingAttachmentsMap                    = existingAttachments.map(attachment => (attachment.blob.blob_id.toString() -> AttachmentRequest(attachment.blob.blob_auth))).toMap
     def getMessageRequest(): UpdateMessageRequest = {

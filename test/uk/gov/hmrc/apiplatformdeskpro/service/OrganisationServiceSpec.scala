@@ -20,7 +20,7 @@ import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
 import uk.gov.hmrc.apiplatformdeskpro.connector.DeskproConnector
-import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector.*
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.{DeskproOrganisation, DeskproPerson, OrganisationId}
 import uk.gov.hmrc.apiplatformdeskpro.utils.AsyncHmrcSpec
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
@@ -30,7 +30,7 @@ import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
 class OrganisationServiceSpec extends AsyncHmrcSpec {
 
   trait Setup {
-    implicit val hc: HeaderCarrier = HeaderCarrier()
+    given hc: HeaderCarrier = HeaderCarrier()
 
     val mockDeskproConnector: DeskproConnector = mock[DeskproConnector]
     val underTest                              = new OrganisationService(mockDeskproConnector)
@@ -60,8 +60,8 @@ class OrganisationServiceSpec extends AsyncHmrcSpec {
           defaultMeta
         )
 
-        when(mockDeskproConnector.getOrganisationById(*[OrganisationId])(*)).thenReturn(Future.successful(orgResponse))
-        when(mockDeskproConnector.getPeopleByOrganisationId(*[OrganisationId], *)(*)).thenReturn(Future.successful(peopleResponse))
+        when(mockDeskproConnector.getOrganisationById(*[OrganisationId])(using *)).thenReturn(Future.successful(orgResponse))
+        when(mockDeskproConnector.getPeopleByOrganisationId(*[OrganisationId], *)(using *)).thenReturn(Future.successful(peopleResponse))
 
         val result = await(underTest.getOrganisationById(organisationId1))
 
@@ -88,10 +88,10 @@ class OrganisationServiceSpec extends AsyncHmrcSpec {
           DeskproMetaResponse(DeskproPaginationResponse(2, 3))
         )
 
-        when(mockDeskproConnector.getOrganisationById(*[OrganisationId])(*)).thenReturn(Future.successful(orgResponse))
-        when(mockDeskproConnector.getPeopleByOrganisationId(*[OrganisationId], eqTo(1))(*)).thenReturn(Future.successful(firstPageResponse))
-        when(mockDeskproConnector.getPeopleByOrganisationId(*[OrganisationId], eqTo(2))(*)).thenReturn(Future.successful(secondPageResponse))
-        when(mockDeskproConnector.getPeopleByOrganisationId(*[OrganisationId], eqTo(3))(*)).thenReturn(Future.successful(secondPageResponse))
+        when(mockDeskproConnector.getOrganisationById(*[OrganisationId])(using *)).thenReturn(Future.successful(orgResponse))
+        when(mockDeskproConnector.getPeopleByOrganisationId(*[OrganisationId], eqTo(1))(using *)).thenReturn(Future.successful(firstPageResponse))
+        when(mockDeskproConnector.getPeopleByOrganisationId(*[OrganisationId], eqTo(2))(using *)).thenReturn(Future.successful(secondPageResponse))
+        when(mockDeskproConnector.getPeopleByOrganisationId(*[OrganisationId], eqTo(3))(using *)).thenReturn(Future.successful(secondPageResponse))
 
         val result = await(underTest.getOrganisationById(organisationId1))
 
@@ -103,9 +103,9 @@ class OrganisationServiceSpec extends AsyncHmrcSpec {
 
       "successfully return DeskproOrganisation when an organisation but no people are returned from connector" in new Setup {
         val peopleResponse = DeskproPeopleResponse(List.empty, defaultMeta)
-        when(mockDeskproConnector.getOrganisationById(*[OrganisationId])(*)).thenReturn(Future.successful(orgResponse))
+        when(mockDeskproConnector.getOrganisationById(*[OrganisationId])(using *)).thenReturn(Future.successful(orgResponse))
 
-        when(mockDeskproConnector.getPeopleByOrganisationId(*[OrganisationId], *)(*)).thenReturn(Future.successful(peopleResponse))
+        when(mockDeskproConnector.getPeopleByOrganisationId(*[OrganisationId], *)(using *)).thenReturn(Future.successful(peopleResponse))
 
         val result = await(underTest.getOrganisationById(organisationId1))
 
@@ -117,7 +117,7 @@ class OrganisationServiceSpec extends AsyncHmrcSpec {
       }
 
       "propagate an Upstream error in getOrganisationById" in new Setup {
-        when(mockDeskproConnector.getOrganisationById(*[OrganisationId])(*)).thenReturn(Future.failed(UpstreamErrorResponse("not found", 404)))
+        when(mockDeskproConnector.getOrganisationById(*[OrganisationId])(using *)).thenReturn(Future.failed(UpstreamErrorResponse("not found", 404)))
 
         intercept[UpstreamErrorResponse] {
           await(underTest.getOrganisationById(organisationId1))
@@ -125,8 +125,8 @@ class OrganisationServiceSpec extends AsyncHmrcSpec {
 
       }
       "propagate an Upstream error in getOrganisationWithPeopleById" in new Setup {
-        when(mockDeskproConnector.getOrganisationById(*[OrganisationId])(*)).thenReturn(Future.successful(orgResponse))
-        when(mockDeskproConnector.getPeopleByOrganisationId(*[OrganisationId], *)(*)).thenReturn(Future.failed(UpstreamErrorResponse("not found", 404)))
+        when(mockDeskproConnector.getOrganisationById(*[OrganisationId])(using *)).thenReturn(Future.successful(orgResponse))
+        when(mockDeskproConnector.getPeopleByOrganisationId(*[OrganisationId], *)(using *)).thenReturn(Future.failed(UpstreamErrorResponse("not found", 404)))
 
         intercept[UpstreamErrorResponse] {
           await(underTest.getOrganisationById(organisationId1))
@@ -147,7 +147,7 @@ class OrganisationServiceSpec extends AsyncHmrcSpec {
         ))
       )
 
-      when(mockDeskproConnector.getOrganisationsForPersonEmail(*[LaxEmailAddress])(*))
+      when(mockDeskproConnector.getOrganisationsForPersonEmail(*[LaxEmailAddress])(using *))
         .thenReturn(Future.successful(organisationWrapper))
 
       val result = await(underTest.getOrganisationsByEmail(LaxEmailAddress(personEmail1)))
@@ -164,7 +164,7 @@ class OrganisationServiceSpec extends AsyncHmrcSpec {
       val organisationWrapper =
         DeskproLinkedOrganisationWrapper(List.empty, DeskproLinkedOrganisationObject(Map.empty))
 
-      when(mockDeskproConnector.getOrganisationsForPersonEmail(*[LaxEmailAddress])(*))
+      when(mockDeskproConnector.getOrganisationsForPersonEmail(*[LaxEmailAddress])(using *))
         .thenReturn(Future.successful(organisationWrapper))
 
       val result = await(underTest.getOrganisationsByEmail(LaxEmailAddress(personEmail1)))
@@ -173,7 +173,7 @@ class OrganisationServiceSpec extends AsyncHmrcSpec {
     }
 
     "propagate an Upstream error in getOrganisationsForPersonEmail" in new Setup {
-      when(mockDeskproConnector.getOrganisationsForPersonEmail(*[LaxEmailAddress])(*))
+      when(mockDeskproConnector.getOrganisationsForPersonEmail(*[LaxEmailAddress])(using *))
         .thenReturn(Future.failed(UpstreamErrorResponse("auth fail", 401)))
 
       intercept[UpstreamErrorResponse] {

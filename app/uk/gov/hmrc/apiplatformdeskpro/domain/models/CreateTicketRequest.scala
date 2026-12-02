@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.apiplatformdeskpro.domain.models
 
-import play.api.libs.json._
+import play.api.libs.json.*
 
 case class CreateTicketRequest(
     fullName: String,
@@ -39,5 +39,5 @@ case class CreateTicketRequest(
   )
 
 object CreateTicketRequest {
-  implicit val createTicketFormat: OFormat[CreateTicketRequest] = Json.format[CreateTicketRequest]
+  given OFormat[CreateTicketRequest] = Json.format[CreateTicketRequest]
 }

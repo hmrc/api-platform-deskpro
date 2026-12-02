@@ -18,7 +18,7 @@ package uk.gov.hmrc.apiplatformdeskpro.domain.models.connector
 
 import scala.util.Properties
 
-import play.api.libs.json._
+import play.api.libs.json.*
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.DeskproPerson
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.mongo.BlobDetails
 
@@ -45,8 +45,8 @@ case class CreateDeskproTicket(
   )
 
 object CreateDeskproTicket {
-  implicit val ticketMessageFormat: OFormat[DeskproTicketMessage] = Json.format[DeskproTicketMessage]
-  implicit val ticketFormat: OFormat[CreateDeskproTicket]         = Json.format[CreateDeskproTicket]
+  given OFormat[DeskproTicketMessage] = Json.format[DeskproTicketMessage]
+  given OFormat[CreateDeskproTicket]  = Json.format[CreateDeskproTicket]
 
 }
 
@@ -57,7 +57,6 @@ case class DeskproTicketData(id: Int, ref: String)
 case class DeskproTicketCreated(data: DeskproTicketData) extends TicketResult
 
 case object DeskproTicketCreated {
-  implicit val deskproTicketFormat: OFormat[DeskproTicketData]           = Json.format[DeskproTicketData]
-  implicit val deskproTicketCreatedFormat: OFormat[DeskproTicketCreated] = Json.format[DeskproTicketCreated]
-//  implicit val reader: Reads[DeskproTicketCreated] = (__ \ "data" \ "ref").read[String].map(DeskproTicketCreated(_))
+  given OFormat[DeskproTicketData]    = Json.format[DeskproTicketData]
+  given OFormat[DeskproTicketCreated] = Json.format[DeskproTicketCreated]
 }

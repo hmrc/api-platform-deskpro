@@ -23,5 +23,5 @@ import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
 case class MarkPersonInactiveRequest(email: LaxEmailAddress)
 
 object MarkPersonInactiveRequest {
-  implicit val markPersonInactiveRequest: OFormat[MarkPersonInactiveRequest] = Json.format[MarkPersonInactiveRequest]
+  given OFormat[MarkPersonInactiveRequest] = Json.format[MarkPersonInactiveRequest]
 }

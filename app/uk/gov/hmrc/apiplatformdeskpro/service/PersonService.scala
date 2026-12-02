@@ -35,24 +35,24 @@ class PersonService @Inject() (
     deskproConnector: DeskproConnector,
     deskproPersonCacheRepository: DeskproPersonCacheRepository,
     val clock: Clock
-  )(implicit val ec: ExecutionContext
+  )(using ExecutionContext
   ) extends ApplicationLogger with ClockNow {
 
-  def updatePersonByEmail(email: LaxEmailAddress, name: String)(implicit hc: HeaderCarrier): Future[DeskproPersonUpdateResult] = {
+  def updatePersonByEmail(email: LaxEmailAddress, name: String)(using HeaderCarrier): Future[DeskproPersonUpdateResult] = {
     for {
       personId <- getPersonIdForEmail(email)
       result   <- deskproConnector.updatePerson(personId, name)
     } yield result
   }
 
-  def markPersonInactive(email: LaxEmailAddress)(implicit hc: HeaderCarrier): Future[DeskproPersonUpdateResult] = {
+  def markPersonInactive(email: LaxEmailAddress)(using HeaderCarrier): Future[DeskproPersonUpdateResult] = {
     for {
       personId <- getPersonIdForEmail(email)
       result   <- deskproConnector.markPersonInactive(personId)
     } yield result
   }
 
-  private def fetchPersonIdFromDeskproAndCache(email: LaxEmailAddress)(implicit hc: HeaderCarrier): Future[Int] = {
+  private def fetchPersonIdFromDeskproAndCache(email: LaxEmailAddress)(using HeaderCarrier): Future[Int] = {
     for {
       response <- deskproConnector.getPersonForEmail(email)
       personId  = response.data.headOption.getOrElse(throw new DeskproPersonNotFound("Person not found")).id
@@ -60,7 +60,7 @@ class PersonService @Inject() (
     } yield personId
   }
 
-  def getPersonIdForEmail(email: LaxEmailAddress)(implicit hc: HeaderCarrier): Future[Int] = {
+  def getPersonIdForEmail(email: LaxEmailAddress)(using HeaderCarrier): Future[Int] = {
     for {
       maybeCachePerson <- deskproPersonCacheRepository.fetchByEmailAddress(email)
       personId         <- maybeCachePerson match {

@@ -24,5 +24,5 @@ case class DeskproPerson(
   )
 
 object DeskproPerson {
-  implicit val format: OFormat[DeskproPerson] = Json.format[DeskproPerson]
+  given OFormat[DeskproPerson] = Json.format[DeskproPerson]
 }

@@ -23,8 +23,8 @@ import scala.concurrent.Future
 
 import uk.gov.hmrc.apiplatformdeskpro.config.AppConfig
 import uk.gov.hmrc.apiplatformdeskpro.connector.DeskproConnector
-import uk.gov.hmrc.apiplatformdeskpro.domain.models._
-import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.*
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector.*
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.controller.CreateTicketResponseRequest
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.mongo.UploadStatus.{Failed, UploadedSuccessfully}
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.mongo.{BlobDetails, DeskproMessageFileAttachment, UploadedFile}
@@ -38,7 +38,7 @@ import uk.gov.hmrc.apiplatform.modules.common.utils.FixedClock
 class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
 
   trait Setup {
-    implicit val hc: HeaderCarrier = HeaderCarrier()
+    given hc: HeaderCarrier = HeaderCarrier()
 
     val mockDeskproConnector          = mock[DeskproConnector]
     val mockPersonService             = mock[PersonService]
@@ -145,8 +145,8 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
       val expectedPerson        = DeskproPerson(fullName, email.text)
       val expectedDeskproTicket = CreateDeskproTicket(expectedPerson, subject, DeskproTicketMessage(message, expectedPerson), brand, fields, List(teamMemberEmail))
 
-      when(mockDeskproConnector.createTicket(*)(*)).thenReturn(Future.successful(Right(DeskproTicketCreated(DeskproTicketData(ticketId, ref)))))
-      when(mockDeskproConnector.getTicketMessages(*, *, *, *)(*)).thenReturn(Future.successful(DeskproMessagesWrapperResponse(List(DeskproMessageResponse(
+      when(mockDeskproConnector.createTicket(*)(using *)).thenReturn(Future.successful(Right(DeskproTicketCreated(DeskproTicketData(ticketId, ref)))))
+      when(mockDeskproConnector.getTicketMessages(*, *, *, *)(using *)).thenReturn(Future.successful(DeskproMessagesWrapperResponse(List(DeskproMessageResponse(
         messageId,
         ticketId,
         personId,
@@ -174,7 +174,7 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
       val result = await(underTest.submitTicket(createTicketRequest))
 
       result shouldBe Right(DeskproTicketCreated(DeskproTicketData(ticketId, ref)))
-      verify(mockDeskproConnector).createTicket(eqTo(expectedDeskproTicket))(*)
+      verify(mockDeskproConnector).createTicket(eqTo(expectedDeskproTicket))(using *)
     }
 
     "successfully create a new deskpro ticket with no custom fields" in new Setup {
@@ -202,8 +202,8 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
       val expectedPerson              = DeskproPerson(fullName, email.text)
       val expectedDeskproTicket       = CreateDeskproTicket(expectedPerson, subject, DeskproTicketMessage(message, expectedPerson), brand, fields)
 
-      when(mockDeskproConnector.createTicket(*)(*)).thenReturn(Future.successful(Right(DeskproTicketCreated(DeskproTicketData(ticketId, ref)))))
-      when(mockDeskproConnector.getTicketMessages(*, *, *, *)(*)).thenReturn(Future.successful(DeskproMessagesWrapperResponse(List(DeskproMessageResponse(
+      when(mockDeskproConnector.createTicket(*)(using *)).thenReturn(Future.successful(Right(DeskproTicketCreated(DeskproTicketData(ticketId, ref)))))
+      when(mockDeskproConnector.getTicketMessages(*, *, *, *)(using *)).thenReturn(Future.successful(DeskproMessagesWrapperResponse(List(DeskproMessageResponse(
         messageId,
         ticketId,
         personId,
@@ -220,7 +220,7 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
       val result = await(underTest.submitTicket(createTicketRequest))
 
       result shouldBe Right(DeskproTicketCreated(DeskproTicketData(ticketId, ref)))
-      verify(mockDeskproConnector).createTicket(eqTo(expectedDeskproTicket))(*)
+      verify(mockDeskproConnector).createTicket(eqTo(expectedDeskproTicket))(using *)
     }
 
     "successfully create a new deskpro ticket with attachments" in new Setup {
@@ -276,8 +276,8 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
 
       when(mockUploadedFileRepo.fetchByFileReference(eqTo(fileReference))).thenReturn(Future.successful(Some(uploadedFile)))
       when(mockUploadedFileRepo.fetchByFileReference(eqTo(fileReference2))).thenReturn(Future.successful(Some(uploadedFile2)))
-      when(mockDeskproConnector.createTicket(*)(*)).thenReturn(Future.successful(Right(DeskproTicketCreated(DeskproTicketData(ticketId, ref)))))
-      when(mockDeskproConnector.getTicketMessages(*, *, *, *)(*)).thenReturn(Future.successful(DeskproMessagesWrapperResponse(List(DeskproMessageResponse(
+      when(mockDeskproConnector.createTicket(*)(using *)).thenReturn(Future.successful(Right(DeskproTicketCreated(DeskproTicketData(ticketId, ref)))))
+      when(mockDeskproConnector.getTicketMessages(*, *, *, *)(using *)).thenReturn(Future.successful(DeskproMessagesWrapperResponse(List(DeskproMessageResponse(
         messageId,
         ticketId,
         personId,
@@ -304,7 +304,7 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
       val result = await(underTest.submitTicket(createTicketRequest))
 
       result shouldBe Right(DeskproTicketCreated(DeskproTicketData(ticketId, ref)))
-      verify(mockDeskproConnector).createTicket(eqTo(expectedDeskproTicket))(*)
+      verify(mockDeskproConnector).createTicket(eqTo(expectedDeskproTicket))(using *)
     }
 
     "successfully create a new deskpro ticket with failed attachments" in new Setup {
@@ -355,8 +355,8 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
 
       when(mockUploadedFileRepo.fetchByFileReference(eqTo(fileReference))).thenReturn(Future.successful(None))
       when(mockUploadedFileRepo.fetchByFileReference(eqTo(fileReference2))).thenReturn(Future.successful(Some(failedFile)))
-      when(mockDeskproConnector.createTicket(*)(*)).thenReturn(Future.successful(Right(DeskproTicketCreated(DeskproTicketData(ticketId, ref)))))
-      when(mockDeskproConnector.getTicketMessages(*, *, *, *)(*)).thenReturn(Future.successful(DeskproMessagesWrapperResponse(List(DeskproMessageResponse(
+      when(mockDeskproConnector.createTicket(*)(using *)).thenReturn(Future.successful(Right(DeskproTicketCreated(DeskproTicketData(ticketId, ref)))))
+      when(mockDeskproConnector.getTicketMessages(*, *, *, *)(using *)).thenReturn(Future.successful(DeskproMessagesWrapperResponse(List(DeskproMessageResponse(
         messageId,
         ticketId,
         personId,
@@ -383,14 +383,14 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
       val result = await(underTest.submitTicket(createTicketRequest))
 
       result shouldBe Right(DeskproTicketCreated(DeskproTicketData(ticketId, ref)))
-      verify(mockDeskproConnector).createTicket(eqTo(expectedDeskproTicket))(*)
+      verify(mockDeskproConnector).createTicket(eqTo(expectedDeskproTicket))(using *)
     }
   }
 
   "getTicketsForPerson" should {
     "return a list of DeskproTickets" in new Setup {
-      when(mockPersonService.getPersonIdForEmail(eqTo(personEmail))(*)).thenReturn(Future.successful(personId))
-      when(mockDeskproConnector.getTicketsForPersonId(eqTo(personId), eqTo(status), *, *, *)(*)).thenReturn(Future.successful(DeskproTicketsWrapperResponse(List(
+      when(mockPersonService.getPersonIdForEmail(eqTo(personEmail))(using *)).thenReturn(Future.successful(personId))
+      when(mockDeskproConnector.getTicketsForPersonId(eqTo(personId), eqTo(status), *, *, *)(using *)).thenReturn(Future.successful(DeskproTicketsWrapperResponse(List(
         deskproTicket1,
         deskproTicket2
       ))))
@@ -414,7 +414,7 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
           BatchAttachmentsWrapperResponse(BatchHeadersResponse(200), Some(List.empty))
         )
       )
-      when(mockDeskproConnector.batchFetchTicket(*, *, *, *)(*)).thenReturn(Future.successful(batchResponse))
+      when(mockDeskproConnector.batchFetchTicket(*, *, *, *)(using *)).thenReturn(Future.successful(batchResponse))
 
       val result = await(underTest.batchFetchTicket(ticketId))
 
@@ -446,7 +446,7 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
           BatchAttachmentsWrapperResponse(BatchHeadersResponse(200), Some(List(deskproAttachment1)))
         )
       )
-      when(mockDeskproConnector.batchFetchTicket(*, *, *, *)(*)).thenReturn(Future.successful(batchResponse))
+      when(mockDeskproConnector.batchFetchTicket(*, *, *, *)(using *)).thenReturn(Future.successful(batchResponse))
 
       val result = await(underTest.batchFetchTicket(ticketId))
 
@@ -479,7 +479,7 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
           BatchAttachmentsWrapperResponse(BatchHeadersResponse(200), Some(List.empty))
         )
       )
-      when(mockDeskproConnector.batchFetchTicket(*, *, *, *)(*)).thenReturn(Future.successful(batchResponse))
+      when(mockDeskproConnector.batchFetchTicket(*, *, *, *)(using *)).thenReturn(Future.successful(batchResponse))
 
       val result = await(underTest.batchFetchTicket(ticketId))
 
@@ -508,7 +508,7 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
           BatchAttachmentsWrapperResponse(BatchHeadersResponse(200), None)
         )
       )
-      when(mockDeskproConnector.batchFetchTicket(*, *, *, *)(*)).thenReturn(Future.successful(batchResponse))
+      when(mockDeskproConnector.batchFetchTicket(*, *, *, *)(using *)).thenReturn(Future.successful(batchResponse))
 
       val result = await(underTest.batchFetchTicket(ticketId))
 
@@ -537,7 +537,7 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
           BatchAttachmentsWrapperResponse(BatchHeadersResponse(200), None)
         )
       )
-      when(mockDeskproConnector.batchFetchTicket(*, *, *, *)(*)).thenReturn(Future.successful(batchResponse))
+      when(mockDeskproConnector.batchFetchTicket(*, *, *, *)(using *)).thenReturn(Future.successful(batchResponse))
 
       val result = await(underTest.batchFetchTicket(ticketId))
 
@@ -548,22 +548,22 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
   "createMessage" should {
 
     "return DeskproTicketResponseSuccess when response created" in new Setup {
-      when(mockDeskproConnector.createMessageWithAttachments(*, *[LaxEmailAddress], *, *)(*)).thenReturn(Future.successful(messageWrapper))
-      when(mockDeskproConnector.updateTicketStatus(*, *)(*)).thenReturn(Future.successful(DeskproTicketUpdateSuccess))
+      when(mockDeskproConnector.createMessageWithAttachments(*, *[LaxEmailAddress], *, *)(using *)).thenReturn(Future.successful(messageWrapper))
+      when(mockDeskproConnector.updateTicketStatus(*, *)(using *)).thenReturn(Future.successful(DeskproTicketUpdateSuccess))
 
       val result = await(underTest.createMessage(ticketId, CreateTicketResponseRequest(email, message, TicketStatus.AwaitingAgent)))
 
       result shouldBe messageResponse
 
-      verify(mockDeskproConnector).createMessageWithAttachments(eqTo(ticketId), eqTo(email), eqTo(message), eqTo(List.empty))(*)
-      verify(mockDeskproConnector).updateTicketStatus(eqTo(ticketId), eqTo(TicketStatus.AwaitingAgent))(*)
+      verify(mockDeskproConnector).createMessageWithAttachments(eqTo(ticketId), eqTo(email), eqTo(message), eqTo(List.empty))(using *)
+      verify(mockDeskproConnector).updateTicketStatus(eqTo(ticketId), eqTo(TicketStatus.AwaitingAgent))(using *)
       verify(mockMessageFileAttachmentRepo, never).create(*)
     }
 
     "return DeskproTicketResponseSuccess and save response when fileReference is present and the file is already in Deskpro as a blob" in new Setup {
       when(mockUploadedFileRepo.fetchByFileReference(*)).thenReturn(Future.successful(Some(uploadedFile)))
-      when(mockDeskproConnector.createMessageWithAttachments(*, *[LaxEmailAddress], *, *)(*)).thenReturn(Future.successful(messageWrapper))
-      when(mockDeskproConnector.updateTicketStatus(*, *)(*)).thenReturn(Future.successful(DeskproTicketUpdateSuccess))
+      when(mockDeskproConnector.createMessageWithAttachments(*, *[LaxEmailAddress], *, *)(using *)).thenReturn(Future.successful(messageWrapper))
+      when(mockDeskproConnector.updateTicketStatus(*, *)(using *)).thenReturn(Future.successful(DeskproTicketUpdateSuccess))
       val response = DeskproMessageFileAttachment(ticketId, messageId, List(fileAttachment), instant)
       when(mockMessageFileAttachmentRepo.create(*)).thenReturn(Future.successful(response))
 
@@ -571,8 +571,8 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
 
       result shouldBe messageResponse
 
-      verify(mockDeskproConnector).createMessageWithAttachments(eqTo(ticketId), eqTo(email), eqTo(message), eqTo(List(BlobDetails(blobId, blobAuth))))(*)
-      verify(mockDeskproConnector).updateTicketStatus(eqTo(ticketId), eqTo(TicketStatus.AwaitingAgent))(*)
+      verify(mockDeskproConnector).createMessageWithAttachments(eqTo(ticketId), eqTo(email), eqTo(message), eqTo(List(BlobDetails(blobId, blobAuth))))(using *)
+      verify(mockDeskproConnector).updateTicketStatus(eqTo(ticketId), eqTo(TicketStatus.AwaitingAgent))(using *)
       verify(mockMessageFileAttachmentRepo).create(eqTo(response))
     }
 
@@ -583,8 +583,8 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
         s"$message${attachedFiles}fileName.txt<br><p class='govuk-body govuk-!-margin-bottom-0 govuk-!-margin-top-1 govuk-!-font-size-16'>The file contains a virus and has not been received.</p><hr class='govuk-section-break govuk-!-margin-top-2 govuk-!-margin-bottom-3 govuk-section-break--visible'>"
 
       when(mockUploadedFileRepo.fetchByFileReference(*)).thenReturn(Future.successful(Some(failedUploadedFile)))
-      when(mockDeskproConnector.createMessageWithAttachments(*, *[LaxEmailAddress], *, *)(*)).thenReturn(Future.successful(messageWrapper))
-      when(mockDeskproConnector.updateTicketStatus(*, *)(*)).thenReturn(Future.successful(DeskproTicketUpdateSuccess))
+      when(mockDeskproConnector.createMessageWithAttachments(*, *[LaxEmailAddress], *, *)(using *)).thenReturn(Future.successful(messageWrapper))
+      when(mockDeskproConnector.updateTicketStatus(*, *)(using *)).thenReturn(Future.successful(DeskproTicketUpdateSuccess))
       val response = DeskproMessageFileAttachment(ticketId, messageId, List(fileAttachment), instant)
       when(mockMessageFileAttachmentRepo.create(*)).thenReturn(Future.successful(response))
 
@@ -592,8 +592,8 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
 
       result shouldBe messageResponse
 
-      verify(mockDeskproConnector).createMessageWithAttachments(eqTo(ticketId), eqTo(email), eqTo(expectedMessage), eqTo(List.empty))(*)
-      verify(mockDeskproConnector).updateTicketStatus(eqTo(ticketId), eqTo(TicketStatus.AwaitingAgent))(*)
+      verify(mockDeskproConnector).createMessageWithAttachments(eqTo(ticketId), eqTo(email), eqTo(expectedMessage), eqTo(List.empty))(using *)
+      verify(mockDeskproConnector).updateTicketStatus(eqTo(ticketId), eqTo(TicketStatus.AwaitingAgent))(using *)
       verify(mockMessageFileAttachmentRepo).create(eqTo(response))
     }
 
@@ -602,8 +602,8 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
         s"$message${attachedFiles}fileName.txt<br><p class='govuk-body govuk-!-margin-bottom-0 govuk-!-margin-top-1 govuk-!-font-size-16'>The file is in a queue to be scanned for viruses.</p><hr class='govuk-section-break govuk-!-margin-top-2 govuk-!-margin-bottom-3 govuk-section-break--visible'>"
 
       when(mockUploadedFileRepo.fetchByFileReference(*)).thenReturn(Future.successful(None))
-      when(mockDeskproConnector.createMessageWithAttachments(*, *[LaxEmailAddress], *, *)(*)).thenReturn(Future.successful(messageWrapper))
-      when(mockDeskproConnector.updateTicketStatus(*, *)(*)).thenReturn(Future.successful(DeskproTicketUpdateSuccess))
+      when(mockDeskproConnector.createMessageWithAttachments(*, *[LaxEmailAddress], *, *)(using *)).thenReturn(Future.successful(messageWrapper))
+      when(mockDeskproConnector.updateTicketStatus(*, *)(using *)).thenReturn(Future.successful(DeskproTicketUpdateSuccess))
       val response = DeskproMessageFileAttachment(ticketId, messageId, List(fileAttachment), instant)
       when(mockMessageFileAttachmentRepo.create(*)).thenReturn(Future.successful(response))
 
@@ -611,8 +611,8 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
 
       result shouldBe messageResponse
 
-      verify(mockDeskproConnector).createMessageWithAttachments(eqTo(ticketId), eqTo(email), eqTo(expectedMessage), eqTo(List.empty))(*)
-      verify(mockDeskproConnector).updateTicketStatus(eqTo(ticketId), eqTo(TicketStatus.AwaitingAgent))(*)
+      verify(mockDeskproConnector).createMessageWithAttachments(eqTo(ticketId), eqTo(email), eqTo(expectedMessage), eqTo(List.empty))(using *)
+      verify(mockDeskproConnector).updateTicketStatus(eqTo(ticketId), eqTo(TicketStatus.AwaitingAgent))(using *)
       verify(mockMessageFileAttachmentRepo).create(eqTo(response))
     }
 
@@ -621,39 +621,39 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
         s"$message${attachedFiles}fileName.txt<br><p class='govuk-body govuk-!-margin-bottom-0 govuk-!-margin-top-1 govuk-!-font-size-16'>The file is in a queue to be scanned for viruses.</p><hr class='govuk-section-break govuk-!-margin-top-2 govuk-!-margin-bottom-3 govuk-section-break--visible'>"
 
       when(mockUploadedFileRepo.fetchByFileReference(eqTo(fileAttachment.fileReference))).thenReturn(Future.successful(None), Future.successful(Some(uploadedFile)))
-      when(mockDeskproConnector.createMessageWithAttachments(*, *[LaxEmailAddress], *, *)(*)).thenReturn(Future.successful(messageWrapper))
-      when(mockDeskproConnector.updateTicketStatus(*, *)(*)).thenReturn(Future.successful(DeskproTicketUpdateSuccess))
+      when(mockDeskproConnector.createMessageWithAttachments(*, *[LaxEmailAddress], *, *)(using *)).thenReturn(Future.successful(messageWrapper))
+      when(mockDeskproConnector.updateTicketStatus(*, *)(using *)).thenReturn(Future.successful(DeskproTicketUpdateSuccess))
       val response            = DeskproMessageFileAttachment(ticketId, messageId, List(fileAttachment), instant)
       when(mockMessageFileAttachmentRepo.create(*)).thenReturn(Future.successful(response))
       val attachmentsResponse = DeskproAttachmentsWrapperResponse(List.empty)
-      when(mockDeskproConnector.getMessageAttachments(*, *)(*)).thenReturn(Future.successful(attachmentsResponse))
-      when(mockDeskproConnector.getMessage(*, *)(*)).thenReturn(Future.successful(message1Wrapper))
-      when(mockDeskproConnector.updateMessage(*, *, *, *, *)(*)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
+      when(mockDeskproConnector.getMessageAttachments(*, *)(using *)).thenReturn(Future.successful(attachmentsResponse))
+      when(mockDeskproConnector.getMessage(*, *)(using *)).thenReturn(Future.successful(message1Wrapper))
+      when(mockDeskproConnector.updateMessage(*, *, *, *, *)(using *)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
 
       val result = await(underTest.createMessage(ticketId, CreateTicketResponseRequest(email, message, TicketStatus.AwaitingAgent, List(fileAttachment))))
 
       result shouldBe messageResponse
 
       verify(mockUploadedFileRepo, times(2)).fetchByFileReference(eqTo(fileAttachment.fileReference))
-      verify(mockDeskproConnector).createMessageWithAttachments(eqTo(ticketId), eqTo(email), eqTo(expectedMessage), eqTo(List.empty))(*)
-      verify(mockDeskproConnector).updateTicketStatus(eqTo(ticketId), eqTo(TicketStatus.AwaitingAgent))(*)
-      verify(mockDeskproConnector).updateMessage(eqTo(ticketId), eqTo(messageId), eqTo(message1Wrapper.data.message), eqTo(attachmentsResponse.data), eqTo(blobDetails))(*)
+      verify(mockDeskproConnector).createMessageWithAttachments(eqTo(ticketId), eqTo(email), eqTo(expectedMessage), eqTo(List.empty))(using *)
+      verify(mockDeskproConnector).updateTicketStatus(eqTo(ticketId), eqTo(TicketStatus.AwaitingAgent))(using *)
+      verify(mockDeskproConnector).updateMessage(eqTo(ticketId), eqTo(messageId), eqTo(message1Wrapper.data.message), eqTo(attachmentsResponse.data), eqTo(blobDetails))(using *)
       verify(mockMessageFileAttachmentRepo).create(eqTo(response))
     }
 
     "return DeskproTicketResponseSuccess when response created, even if ticket status update failed" in new Setup {
-      when(mockDeskproConnector.createMessageWithAttachments(*, *[LaxEmailAddress], *, *)(*)).thenReturn(Future.successful(messageWrapper))
-      when(mockDeskproConnector.updateTicketStatus(*, *)(*)).thenReturn(Future.successful(DeskproTicketUpdateFailure))
+      when(mockDeskproConnector.createMessageWithAttachments(*, *[LaxEmailAddress], *, *)(using *)).thenReturn(Future.successful(messageWrapper))
+      when(mockDeskproConnector.updateTicketStatus(*, *)(using *)).thenReturn(Future.successful(DeskproTicketUpdateFailure))
 
       val result = await(underTest.createMessage(ticketId, CreateTicketResponseRequest(email, message, TicketStatus.AwaitingAgent)))
 
       result shouldBe messageResponse
 
-      verify(mockDeskproConnector).createMessageWithAttachments(eqTo(ticketId), eqTo(email), eqTo(message), eqTo(List.empty))(*)
+      verify(mockDeskproConnector).createMessageWithAttachments(eqTo(ticketId), eqTo(email), eqTo(message), eqTo(List.empty))(using *)
     }
 
     "return DeskproTicketResponseFailure if create failed" in new Setup {
-      when(mockDeskproConnector.createMessageWithAttachments(*, *[LaxEmailAddress], *, *)(*)).thenReturn(Future.failed(UpstreamErrorResponse("Not found", 404)))
+      when(mockDeskproConnector.createMessageWithAttachments(*, *[LaxEmailAddress], *, *)(using *)).thenReturn(Future.failed(UpstreamErrorResponse("Not found", 404)))
 
       intercept[UpstreamErrorResponse] {
         await(underTest.createMessage(ticketId, CreateTicketResponseRequest(email, message, TicketStatus.AwaitingAgent)))
@@ -663,7 +663,7 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
 
   "deleteTicket" should {
     "return a success result" in new Setup {
-      when(mockDeskproConnector.deleteTicket(*)(*)).thenReturn(Future.successful(DeskproTicketUpdateSuccess))
+      when(mockDeskproConnector.deleteTicket(*)(using *)).thenReturn(Future.successful(DeskproTicketUpdateSuccess))
 
       val result = await(underTest.deleteTicket(ticketId))
 
@@ -677,23 +677,23 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
       when(mockMessageFileAttachmentRepo.fetchByFileReference(*)).thenReturn(Future.successful(Some(msgFileAttachment)))
       val existingAttachments = List(DeskproAttachmentResponse(12, DeskproBlobResponse(12345, "FGFK6657HHJHJ7987", "https://example.com/file01", "example.txt", "23.6 KB")))
       val attachmantsWrapper  = DeskproAttachmentsWrapperResponse(existingAttachments)
-      when(mockDeskproConnector.getMessageAttachments(*, *)(*)).thenReturn(Future.successful(attachmantsWrapper))
-      when(mockDeskproConnector.getMessage(*, *)(*)).thenReturn(Future.successful(message1Wrapper))
-      when(mockDeskproConnector.updateMessage(*, *, *, *, *)(*)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
+      when(mockDeskproConnector.getMessageAttachments(*, *)(using *)).thenReturn(Future.successful(attachmantsWrapper))
+      when(mockDeskproConnector.getMessage(*, *)(using *)).thenReturn(Future.successful(message1Wrapper))
+      when(mockDeskproConnector.updateMessage(*, *, *, *, *)(using *)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
       when(mockUploadedFileRepo.fetchByFileReference(*)).thenReturn(Future.successful(None))
 
       val result = await(underTest.updateMessageAttachmentsIfRequired(fileReference, blobDetails))
 
       result shouldBe DeskproTicketMessageSuccess
       verify(mockMessageFileAttachmentRepo).fetchByFileReference(eqTo(fileReference))
-      verify(mockDeskproConnector).getMessageAttachments(eqTo(ticketId), eqTo(messageId))(*)
+      verify(mockDeskproConnector).getMessageAttachments(eqTo(ticketId), eqTo(messageId))(using *)
       verify(mockDeskproConnector).updateMessage(
         eqTo(ticketId),
         eqTo(messageId),
         eqTo(s"message 1${attachedFiles}fileName.txt<br><p class='govuk-body govuk-!-margin-bottom-0 govuk-!-margin-top-1 govuk-!-font-size-16'>The file is in a queue to be scanned for viruses.</p><hr class='govuk-section-break govuk-!-margin-top-2 govuk-!-margin-bottom-3 govuk-section-break--visible'>"),
         eqTo(existingAttachments),
         eqTo(blobDetails)
-      )(*)
+      )(using *)
     }
 
     "return a success result when adding a new warning to the message for an upload failure" in new Setup {
@@ -701,9 +701,9 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
       when(mockMessageFileAttachmentRepo.fetchByFileReference(*)).thenReturn(Future.successful(Some(msgFileAttachment)))
       val existingAttachments = List(DeskproAttachmentResponse(12, DeskproBlobResponse(12345, "FGFK6657HHJHJ7987", "https://example.com/file01", "example.txt", "23.6 KB")))
       val attachmantsWrapper  = DeskproAttachmentsWrapperResponse(existingAttachments)
-      when(mockDeskproConnector.getMessageAttachments(*, *)(*)).thenReturn(Future.successful(attachmantsWrapper))
-      when(mockDeskproConnector.getMessage(*, *)(*)).thenReturn(Future.successful(message1Wrapper))
-      when(mockDeskproConnector.updateMessage(*, *, *, *, *)(*)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
+      when(mockDeskproConnector.getMessageAttachments(*, *)(using *)).thenReturn(Future.successful(attachmantsWrapper))
+      when(mockDeskproConnector.getMessage(*, *)(using *)).thenReturn(Future.successful(message1Wrapper))
+      when(mockDeskproConnector.updateMessage(*, *, *, *, *)(using *)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
       val failedFile          = UploadedFile(fileReference, Failed("Unrecognised reason", "UNKNOWN"), instant)
       when(mockUploadedFileRepo.fetchByFileReference(*)).thenReturn(Future.successful(Some(failedFile)))
 
@@ -711,14 +711,14 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
 
       result shouldBe DeskproTicketMessageSuccess
       verify(mockMessageFileAttachmentRepo).fetchByFileReference(eqTo(fileReference))
-      verify(mockDeskproConnector).getMessageAttachments(eqTo(ticketId), eqTo(messageId))(*)
+      verify(mockDeskproConnector).getMessageAttachments(eqTo(ticketId), eqTo(messageId))(using *)
       verify(mockDeskproConnector).updateMessage(
         eqTo(ticketId),
         eqTo(messageId),
         eqTo(s"message 1${attachedFiles}fileName.txt<br><p class='govuk-body govuk-!-margin-bottom-0 govuk-!-margin-top-1 govuk-!-font-size-16'>The file could not be uploaded - try again.</p><hr class='govuk-section-break govuk-!-margin-top-2 govuk-!-margin-bottom-3 govuk-section-break--visible'>"),
         eqTo(existingAttachments),
         eqTo(None)
-      )(*)
+      )(using *)
     }
 
     "return a success result when adding a new attachment to the message and remove file attachment warning" in new Setup {
@@ -726,24 +726,24 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
       when(mockMessageFileAttachmentRepo.fetchByFileReference(*)).thenReturn(Future.successful(Some(msgFileAttachment)))
       val existingAttachments = List(DeskproAttachmentResponse(12, DeskproBlobResponse(12345, "FGFK6657HHJHJ7987", "https://example.com/file01", "example.txt", "23.6 KB")))
       val attachmantsWrapper  = DeskproAttachmentsWrapperResponse(existingAttachments)
-      when(mockDeskproConnector.getMessageAttachments(*, *)(*)).thenReturn(Future.successful(attachmantsWrapper))
-      when(mockDeskproConnector.getMessage(*, *)(*)).thenReturn(Future.successful(message4Wrapper))
-      when(mockDeskproConnector.updateMessage(*, *, *, *, *)(*)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
+      when(mockDeskproConnector.getMessageAttachments(*, *)(using *)).thenReturn(Future.successful(attachmantsWrapper))
+      when(mockDeskproConnector.getMessage(*, *)(using *)).thenReturn(Future.successful(message4Wrapper))
+      when(mockDeskproConnector.updateMessage(*, *, *, *, *)(using *)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
       when(mockUploadedFileRepo.fetchByFileReference(*)).thenReturn(Future.successful(Some(uploadedFile)))
 
       val result = await(underTest.updateMessageAttachmentsIfRequired(fileReference, blobDetails))
 
       result shouldBe DeskproTicketMessageSuccess
       verify(mockMessageFileAttachmentRepo).fetchByFileReference(eqTo(fileReference))
-      verify(mockDeskproConnector).getMessageAttachments(eqTo(ticketId), eqTo(messageId))(*)
-      verify(mockDeskproConnector).getMessage(eqTo(ticketId), eqTo(messageId))(*)
+      verify(mockDeskproConnector).getMessageAttachments(eqTo(ticketId), eqTo(messageId))(using *)
+      verify(mockDeskproConnector).getMessage(eqTo(ticketId), eqTo(messageId))(using *)
       verify(mockDeskproConnector).updateMessage(
         eqTo(ticketId),
         eqTo(messageId),
         eqTo("message 4"),
         eqTo(existingAttachments),
         eqTo(blobDetails)
-      )(*)
+      )(using *)
     }
 
     "return a success result when message already has attachment" in new Setup {
@@ -751,24 +751,24 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
       when(mockMessageFileAttachmentRepo.fetchByFileReference(*)).thenReturn(Future.successful(Some(msgFileAttachment)))
       val existingAttachments = List(DeskproAttachmentResponse(12, DeskproBlobResponse(12345, "FGFK6657HHJHJ7987", "https://example.com/file01", "example.txt", "23.6 KB")))
       val attachmantsWrapper  = DeskproAttachmentsWrapperResponse(existingAttachments)
-      when(mockDeskproConnector.getMessageAttachments(*, *)(*)).thenReturn(Future.successful(attachmantsWrapper))
-      when(mockDeskproConnector.getMessage(*, *)(*)).thenReturn(Future.successful(message1Wrapper))
-      when(mockDeskproConnector.updateMessage(*, *, *, *, *)(*)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
+      when(mockDeskproConnector.getMessageAttachments(*, *)(using *)).thenReturn(Future.successful(attachmantsWrapper))
+      when(mockDeskproConnector.getMessage(*, *)(using *)).thenReturn(Future.successful(message1Wrapper))
+      when(mockDeskproConnector.updateMessage(*, *, *, *, *)(using *)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
       when(mockUploadedFileRepo.fetchByFileReference(*)).thenReturn(Future.successful(Some(uploadedFile)))
 
       val result = await(underTest.updateMessageAttachmentsIfRequired(fileReference, blobDetails))
 
       result shouldBe DeskproTicketMessageSuccess
       verify(mockMessageFileAttachmentRepo).fetchByFileReference(eqTo(fileReference))
-      verify(mockDeskproConnector).getMessageAttachments(eqTo(ticketId), eqTo(messageId))(*)
-      verify(mockDeskproConnector).getMessage(eqTo(ticketId), eqTo(messageId))(*)
+      verify(mockDeskproConnector).getMessageAttachments(eqTo(ticketId), eqTo(messageId))(using *)
+      verify(mockDeskproConnector).getMessage(eqTo(ticketId), eqTo(messageId))(using *)
       verify(mockDeskproConnector).updateMessage(
         eqTo(ticketId),
         eqTo(messageId),
         eqTo("message 1"),
         eqTo(existingAttachments),
         eqTo(blobDetails)
-      )(*)
+      )(using *)
     }
 
     "return a success result when no file attachment record found (therefore nothing to do)" in new Setup {
@@ -778,9 +778,9 @@ class TicketServiceSpec extends AsyncHmrcSpec with FixedClock {
 
       result shouldBe DeskproTicketMessageSuccess
       verify(mockMessageFileAttachmentRepo).fetchByFileReference(eqTo(fileReference))
-      verify(mockDeskproConnector, never).getMessageAttachments(*, *)(*)
-      verify(mockDeskproConnector, never).getMessage(*, *)(*)
-      verify(mockDeskproConnector, never).updateMessage(*, *, *, *, *)(*)
+      verify(mockDeskproConnector, never).getMessageAttachments(*, *)(using *)
+      verify(mockDeskproConnector, never).getMessage(*, *)(using *)
+      verify(mockDeskproConnector, never).updateMessage(*, *, *, *, *)(using *)
     }
   }
 }
