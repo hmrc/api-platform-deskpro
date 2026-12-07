@@ -1,0 +1,36 @@
+<!-- Head -->
+<!-- This code lives in the api-platform-deskpro repository https://github.com/hmrc/api-platform-deskpro/tree/main/deskprowidgets -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+
+<!-- Body -->
+<!-- This code lives in the api-platform-deskpro repository https://github.com/hmrc/api-platform-deskpro/tree/main/deskprowidgets -->
+<div class="container">
+    <div data-type="deskpro-template" id="grafana_app_template">
+        <a id="grafana_app_link" href="" target="_blank">
+            View Application Requests (Grafana)
+        </a>
+    </div>
+</div>
+
+<script>
+
+    Deskpro.client.onReady(function (context) {
+        if (context.settings.gf_base_url != null) {
+            if (context.data.ticket.customFields[context.settings.sandbox_app_id_field_num] != null) {
+                var appId = context.data.ticket.customFields[context.settings.sandbox_app_id_field_num].value;
+                var grafanaUrl = context.settings.gf_base_url + "/d/joqqtsw/api-platform-requests-by-application?orgId=1&from=now%2Fy&to=now%2Fy&timezone=browser&var-applicationId=" + appId + "&tab=transformations";
+
+                $("#grafana_app_link").attr("href", grafanaUrl);
+            }
+        }
+    });
+
+    Deskpro.client.onChange(function (context) {
+        if (context.settings != null && context.settings.gf_base_url != null) {
+            if (context.data.ticket.customFields[context.settings.sandbox_app_id_field_num] != null) {
+                Deskpro.utils.renderTemplate("grafana_app_template", context);
+            }
+        }
+    });
+
+</script>
