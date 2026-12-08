@@ -22,14 +22,14 @@ import scala.concurrent.Future
 import play.api.http.Status.OK
 import play.api.libs.json.Json
 import play.api.mvc.{ControllerComponents, Result}
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import play.api.test.{FakeRequest, Helpers, StubControllerComponentsFactory, StubPlayBodyParsersFactory}
-import uk.gov.hmrc.apiplatformdeskpro.domain.models._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.*
 import uk.gov.hmrc.apiplatformdeskpro.service.PersonService
 import uk.gov.hmrc.apiplatformdeskpro.utils.AsyncHmrcSpec
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
+import uk.gov.hmrc.internalauth.client.*
 import uk.gov.hmrc.internalauth.client.Predicate.Permission
-import uk.gov.hmrc.internalauth.client._
 import uk.gov.hmrc.internalauth.client.test.{BackendAuthComponentsStub, StubBehaviour}
 
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
@@ -37,8 +37,8 @@ import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
 class PersonControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFactory with StubPlayBodyParsersFactory {
 
   trait Setup {
-    implicit val hc: HeaderCarrier        = HeaderCarrier()
-    implicit val cc: ControllerComponents = Helpers.stubControllerComponents()
+    given hc: HeaderCarrier        = HeaderCarrier()
+    given cc: ControllerComponents = Helpers.stubControllerComponents()
 
     val mockService       = mock[PersonService]
     val mockStubBehaviour = mock[StubBehaviour]
@@ -55,7 +55,7 @@ class PersonControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
   "PersonController" when {
     "updatePersonByEmail" should {
       "return 200 when person found and updated successfully" in new Setup {
-        when(mockService.updatePersonByEmail(*[LaxEmailAddress], *)(*)).thenReturn(Future.successful(DeskproPersonUpdateSuccess))
+        when(mockService.updatePersonByEmail(*[LaxEmailAddress], *)(using *)).thenReturn(Future.successful(DeskproPersonUpdateSuccess))
         when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
         val request = FakeRequest(PUT, "/person")
@@ -66,11 +66,11 @@ class PersonControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
 
         status(result) shouldBe OK
 
-        verify(mockService).updatePersonByEmail(eqTo(personEmail), eqTo(personName))(*)
+        verify(mockService).updatePersonByEmail(eqTo(personEmail), eqTo(personName))(using *)
       }
 
       "return 500 when person found but update failed" in new Setup {
-        when(mockService.updatePersonByEmail(*[LaxEmailAddress], *)(*)).thenReturn(Future.successful(DeskproPersonUpdateFailure))
+        when(mockService.updatePersonByEmail(*[LaxEmailAddress], *)(using *)).thenReturn(Future.successful(DeskproPersonUpdateFailure))
         when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
         val request = FakeRequest(PUT, "/person")
@@ -83,7 +83,7 @@ class PersonControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
       }
 
       "return 500 when downstream call returns 401" in new Setup {
-        when(mockService.updatePersonByEmail(*[LaxEmailAddress], *)(*)).thenReturn(Future.failed(UpstreamErrorResponse("Unauthorized", 401)))
+        when(mockService.updatePersonByEmail(*[LaxEmailAddress], *)(using *)).thenReturn(Future.failed(UpstreamErrorResponse("Unauthorized", 401)))
         when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
         val request = FakeRequest(PUT, "/person")
@@ -97,7 +97,7 @@ class PersonControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
       }
 
       "return 404 when no person found for specified email" in new Setup {
-        when(mockService.updatePersonByEmail(*[LaxEmailAddress], *)(*)).thenReturn(Future.failed(DeskproPersonNotFound("Person not found")))
+        when(mockService.updatePersonByEmail(*[LaxEmailAddress], *)(using *)).thenReturn(Future.failed(DeskproPersonNotFound("Person not found")))
         when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
         val request = FakeRequest(PUT, "/person")
@@ -121,13 +121,13 @@ class PersonControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
           await(objToTest.updatePersonByEmail()(request))
         }
 
-        verify(mockService, never).updatePersonByEmail(eqTo(personEmail), eqTo(personName))(*)
+        verify(mockService, never).updatePersonByEmail(eqTo(personEmail), eqTo(personName))(using *)
       }
     }
 
     "markPersonInactive" should {
       "return 200 when person found and marked inactive successfully" in new Setup {
-        when(mockService.markPersonInactive(*[LaxEmailAddress])(*)).thenReturn(Future.successful(DeskproPersonUpdateSuccess))
+        when(mockService.markPersonInactive(*[LaxEmailAddress])(using *)).thenReturn(Future.successful(DeskproPersonUpdateSuccess))
         when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
         val request = FakeRequest(POST, "/person/mark-inactive")
@@ -138,12 +138,12 @@ class PersonControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
 
         status(result) shouldBe OK
 
-        verify(mockService).markPersonInactive(eqTo(personEmail))(*)
+        verify(mockService).markPersonInactive(eqTo(personEmail))(using *)
       }
     }
 
     "return 500 when person found but update failed" in new Setup {
-      when(mockService.markPersonInactive(*[LaxEmailAddress])(*)).thenReturn(Future.successful(DeskproPersonUpdateFailure))
+      when(mockService.markPersonInactive(*[LaxEmailAddress])(using *)).thenReturn(Future.successful(DeskproPersonUpdateFailure))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(POST, "/person/mark-inactive")
@@ -156,7 +156,7 @@ class PersonControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
     }
 
     "return 500 when downstream call returns 401" in new Setup {
-      when(mockService.markPersonInactive(*[LaxEmailAddress])(*)).thenReturn(Future.failed(UpstreamErrorResponse("Unauthorized", 401)))
+      when(mockService.markPersonInactive(*[LaxEmailAddress])(using *)).thenReturn(Future.failed(UpstreamErrorResponse("Unauthorized", 401)))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(POST, "/person/mark-inactive")
@@ -170,7 +170,7 @@ class PersonControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
     }
 
     "return 404 when no person found for specified email" in new Setup {
-      when(mockService.markPersonInactive(*[LaxEmailAddress])(*)).thenReturn(Future.failed(DeskproPersonNotFound("Person not found")))
+      when(mockService.markPersonInactive(*[LaxEmailAddress])(using *)).thenReturn(Future.failed(DeskproPersonNotFound("Person not found")))
       when(mockStubBehaviour.stubAuth(Some(expectedPredicate), Retrieval.EmptyRetrieval)).thenReturn(Future.successful(Retrieval.Username("Bob")))
 
       val request = FakeRequest(POST, "/person/mark-inactive")
@@ -194,7 +194,7 @@ class PersonControllerSpec extends AsyncHmrcSpec with StubControllerComponentsFa
         await(objToTest.markPersonInactive()(request))
       }
 
-      verify(mockService, never).markPersonInactive(eqTo(personEmail))(*)
+      verify(mockService, never).markPersonInactive(eqTo(personEmail))(using *)
     }
   }
 }

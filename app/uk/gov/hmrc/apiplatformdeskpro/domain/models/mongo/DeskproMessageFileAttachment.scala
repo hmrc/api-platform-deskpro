@@ -25,6 +25,6 @@ import uk.gov.hmrc.mongo.play.json.formats.MongoJavatimeFormats
 case class DeskproMessageFileAttachment(ticketId: Int, messageId: Int, attachments: List[FileAttachment], createdAt: Instant)
 
 object DeskproMessageFileAttachment {
-  implicit val formatInstant: Format[Instant]                = MongoJavatimeFormats.instantFormat
-  implicit val format: OFormat[DeskproMessageFileAttachment] = Json.format[DeskproMessageFileAttachment]
+  given Format[Instant]                       = MongoJavatimeFormats.instantFormat
+  given OFormat[DeskproMessageFileAttachment] = Json.format[DeskproMessageFileAttachment]
 }

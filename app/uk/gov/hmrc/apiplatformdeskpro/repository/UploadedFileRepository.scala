@@ -34,11 +34,11 @@ import uk.gov.hmrc.mongo.play.json.formats.MongoJavatimeFormats
 import uk.gov.hmrc.apiplatform.modules.common.services.ClockNow
 
 @Singleton
-class UploadedFileRepository @Inject() (mongo: MongoComponent, val clock: Clock)(implicit val ec: ExecutionContext)
+class UploadedFileRepository @Inject() (mongo: MongoComponent, val clock: Clock)(using ExecutionContext)
     extends PlayMongoRepository[UploadedFile](
       collectionName = "uploadedFile",
       mongoComponent = mongo,
-      domainFormat = UploadedFile.format,
+      domainFormat = UploadedFile.given_OFormat_UploadedFile,
       indexes = Seq(
         IndexModel(
           ascending("fileReference"),

@@ -20,12 +20,12 @@ import java.net.URL
 import java.time.Clock
 import scala.concurrent.ExecutionContext.Implicits.global
 
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
 import org.apache.pekko.stream.Materializer
 import org.apache.pekko.stream.scaladsl.Sink
 import org.scalatestplus.play.guice.GuiceOneServerPerSuite
 
-import play.api.http.Status._
+import play.api.http.Status.*
 import play.api.inject.bind
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.{Application, Mode}
@@ -49,12 +49,12 @@ class UpscanDownloadConnectorISpec
       .overrides(bind[Clock].toInstance(FixedClock.clock))
       .build()
 
-  implicit val hc: HeaderCarrier = HeaderCarrier()
+  given hc: HeaderCarrier = HeaderCarrier()
 
   trait Setup extends DeskproStub {
 
-    val objInTest: UpscanDownloadConnector  = app.injector.instanceOf[UpscanDownloadConnector]
-    implicit val materializer: Materializer = app.injector.instanceOf[Materializer]
+    val objInTest: UpscanDownloadConnector = app.injector.instanceOf[UpscanDownloadConnector]
+    given Materializer                     = app.injector.instanceOf[Materializer]
 
   }
 

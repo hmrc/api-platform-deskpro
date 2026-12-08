@@ -34,11 +34,11 @@ import uk.gov.hmrc.apiplatform.modules.common.domain.models.UserId
 import uk.gov.hmrc.apiplatform.modules.common.services.ClockNow
 
 @Singleton
-class MigratedUserRepository @Inject() (mongo: MongoComponent, val clock: Clock)(implicit val ec: ExecutionContext)
+class MigratedUserRepository @Inject() (mongo: MongoComponent, val clock: Clock)(using ExecutionContext)
     extends PlayMongoRepository[MigratedUser](
       collectionName = "migratedUsers",
       mongoComponent = mongo,
-      domainFormat = MigratedUser.format,
+      domainFormat = MigratedUser.given_OFormat_MigratedUser,
       indexes = Seq(
         IndexModel(
           ascending("emailAddress"),

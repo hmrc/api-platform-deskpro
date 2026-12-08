@@ -38,7 +38,7 @@ class DeskproPersonCacheRepositoryISpec extends AsyncHmrcSpec
     with DefaultPlayMongoRepositorySupport[DeskproPersonCache]
     with FixedClock {
 
-  implicit val materializer: Materializer = NoMaterializer
+  given materializer: Materializer = NoMaterializer
 
   private val mockAppConfig = mock[AppConfig]
   when(mockAppConfig.deskproPersonCacheTimeout).thenReturn(Duration(24, TimeUnit.HOURS))

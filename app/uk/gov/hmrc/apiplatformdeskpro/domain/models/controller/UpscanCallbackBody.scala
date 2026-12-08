@@ -19,7 +19,7 @@ package uk.gov.hmrc.apiplatformdeskpro.domain.models.controller
 import java.net.URL
 import java.time.Instant
 
-import play.api.libs.json.{Format, JsError, Reads, _}
+import play.api.libs.json.{Format, JsError, Reads, *}
 import uk.gov.hmrc.apiplatformdeskpro.utils.HttpUrlFormat
 
 sealed trait UpscanCallbackBody {
@@ -39,17 +39,17 @@ case class FailedCallbackBody(
 
 object UpscanCallbackBody {
 
-  implicit val uploadDetailsFormat: Reads[UploadDetails] = Json.reads[UploadDetails]
-  implicit val errorDetailsFormat: Reads[ErrorDetails]   = Json.reads[ErrorDetails]
+  given Reads[UploadDetails] = Json.reads[UploadDetails]
+  given Reads[ErrorDetails]  = Json.reads[ErrorDetails]
 
-  implicit val readyCallbackBodyFormat: Reads[ReadyCallbackBody] = {
-    implicit val urlFormat: Format[URL] = HttpUrlFormat.format
+  given Reads[ReadyCallbackBody] = {
+    given Format[URL] = HttpUrlFormat.given_Format_URL
     Json.reads[ReadyCallbackBody]
   }
 
-  implicit val failedCallbackBodyFormat: Reads[FailedCallbackBody] = Json.reads[FailedCallbackBody]
+  given Reads[FailedCallbackBody] = Json.reads[FailedCallbackBody]
 
-  implicit val callbackBodyFormat: Reads[UpscanCallbackBody] =
+  given Reads[UpscanCallbackBody] =
     (json: JsValue) =>
       json \ "fileStatus" match {
         case JsDefined(JsString("READY"))  => json.validate[ReadyCallbackBody]
@@ -75,5 +75,5 @@ case class ErrorDetails(
 case class Reference(value: String) extends AnyVal
 
 object Reference {
-  implicit val referenceFormat: Reads[Reference] = Reads.StringReads.map(Reference(_))
+  given Reads[Reference] = Reads.StringReads.map(Reference(_))
 }

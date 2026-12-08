@@ -37,7 +37,7 @@ import uk.gov.hmrc.apiplatform.modules.common.utils.FixedClock
 class UpscanCallbackDispatcherSpec extends AsyncHmrcSpec with FixedClock {
 
   trait Setup {
-    implicit val hc: HeaderCarrier = HeaderCarrier()
+    given hc: HeaderCarrier = HeaderCarrier()
 
     val mockUploadedFileRepository  = mock[UploadedFileRepository]
     val mockUpscanDownloadConnector = mock[UpscanDownloadConnector]
@@ -70,51 +70,51 @@ class UpscanCallbackDispatcherSpec extends AsyncHmrcSpec with FixedClock {
 
       when(mockUploadedFileRepository.fetchByFileReference(*)).thenReturn(Future.successful(None))
       when(mockUploadedFileRepository.createOrUpdate(*)).thenReturn(Future.successful(uploadedSuccess))
-      when(mockUpscanDownloadConnector.stream(*)(*)).thenReturn(Future.successful(stream))
-      when(mockDeskproConnector.createBlob(*, *, *, *, *)(*)).thenReturn(Future.successful(blobReturnSuccess))
-      when(mockTicketService.updateMessageAttachmentsIfRequired(*, *)(*)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
+      when(mockUpscanDownloadConnector.stream(*)(using *)).thenReturn(Future.successful(stream))
+      when(mockDeskproConnector.createBlob(*, *, *, *, *)(using *)).thenReturn(Future.successful(blobReturnSuccess))
+      when(mockTicketService.updateMessageAttachmentsIfRequired(*, *)(using *)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
 
       val result = await(underTest.handleCallback(callbackReady))
 
       result shouldBe DeskproTicketMessageSuccess
       verify(mockUploadedFileRepository).createOrUpdate(eqTo(uploadedSuccess))
-      verify(mockUpscanDownloadConnector).stream(eqTo(url))(*)
-      verify(mockDeskproConnector).createBlob(eqTo("filename"), eqTo("text/plain"), eqTo(1000), eqTo(fileReference.value), eqTo(stream))(*)
-      verify(mockTicketService).updateMessageAttachmentsIfRequired(eqTo(fileReference.value), eqTo(Some(BlobDetails(1234, "auth"))))(*)
+      verify(mockUpscanDownloadConnector).stream(eqTo(url))(using *)
+      verify(mockDeskproConnector).createBlob(eqTo("filename"), eqTo("text/plain"), eqTo(1000), eqTo(fileReference.value), eqTo(stream))(using *)
+      verify(mockTicketService).updateMessageAttachmentsIfRequired(eqTo(fileReference.value), eqTo(Some(BlobDetails(1234, "auth"))))(using *)
     }
 
     "successfully add a ready callback to the uploaded files repository where one failure exists already" in new Setup {
 
       when(mockUploadedFileRepository.fetchByFileReference(*)).thenReturn(Future.successful(Some(deskproUploadedFailed)))
       when(mockUploadedFileRepository.createOrUpdate(*)).thenReturn(Future.successful(uploadedSuccess))
-      when(mockUpscanDownloadConnector.stream(*)(*)).thenReturn(Future.successful(stream))
-      when(mockDeskproConnector.createBlob(*, *, *, *, *)(*)).thenReturn(Future.successful(blobReturnSuccess))
-      when(mockTicketService.updateMessageAttachmentsIfRequired(*, *)(*)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
+      when(mockUpscanDownloadConnector.stream(*)(using *)).thenReturn(Future.successful(stream))
+      when(mockDeskproConnector.createBlob(*, *, *, *, *)(using *)).thenReturn(Future.successful(blobReturnSuccess))
+      when(mockTicketService.updateMessageAttachmentsIfRequired(*, *)(using *)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
 
       val result = await(underTest.handleCallback(callbackReady))
 
       result shouldBe DeskproTicketMessageSuccess
       verify(mockUploadedFileRepository).createOrUpdate(eqTo(uploadedSuccess))
-      verify(mockUpscanDownloadConnector).stream(eqTo(url))(*)
-      verify(mockDeskproConnector).createBlob(eqTo("filename"), eqTo("text/plain"), eqTo(1000), eqTo(fileReference.value), eqTo(stream))(*)
-      verify(mockTicketService).updateMessageAttachmentsIfRequired(eqTo(fileReference.value), eqTo(Some(BlobDetails(1234, "auth"))))(*)
+      verify(mockUpscanDownloadConnector).stream(eqTo(url))(using *)
+      verify(mockDeskproConnector).createBlob(eqTo("filename"), eqTo("text/plain"), eqTo(1000), eqTo(fileReference.value), eqTo(stream))(using *)
+      verify(mockTicketService).updateMessageAttachmentsIfRequired(eqTo(fileReference.value), eqTo(Some(BlobDetails(1234, "auth"))))(using *)
     }
 
     "add a failed to upload to deskpro to the uploaded files repository if create blob fails" in new Setup {
 
       when(mockUploadedFileRepository.fetchByFileReference(*)).thenReturn(Future.successful(None))
       when(mockUploadedFileRepository.createOrUpdate(*)).thenReturn(Future.successful(deskproUploadedFailed))
-      when(mockUpscanDownloadConnector.stream(*)(*)).thenReturn(Future.successful(stream))
-      when(mockDeskproConnector.createBlob(*, *, *, *, *)(*)).thenReturn(Future.successful(DeskproBlobCreationFailure("error message")))
-      when(mockTicketService.updateMessageAttachmentsIfRequired(*, *)(*)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
+      when(mockUpscanDownloadConnector.stream(*)(using *)).thenReturn(Future.successful(stream))
+      when(mockDeskproConnector.createBlob(*, *, *, *, *)(using *)).thenReturn(Future.successful(DeskproBlobCreationFailure("error message")))
+      when(mockTicketService.updateMessageAttachmentsIfRequired(*, *)(using *)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
 
       val result = await(underTest.handleCallback(callbackReady))
 
       result shouldBe DeskproTicketMessageSuccess
       verify(mockUploadedFileRepository).createOrUpdate(eqTo(deskproUploadedFailed))
-      verify(mockUpscanDownloadConnector).stream(eqTo(url))(*)
-      verify(mockDeskproConnector).createBlob(eqTo("filename"), eqTo("text/plain"), eqTo(1000), eqTo(fileReference.value), eqTo(stream))(*)
-      verify(mockTicketService).updateMessageAttachmentsIfRequired(eqTo(fileReference.value), eqTo(None))(*)
+      verify(mockUpscanDownloadConnector).stream(eqTo(url))(using *)
+      verify(mockDeskproConnector).createBlob(eqTo("filename"), eqTo("text/plain"), eqTo(1000), eqTo(fileReference.value), eqTo(stream))(using *)
+      verify(mockTicketService).updateMessageAttachmentsIfRequired(eqTo(fileReference.value), eqTo(None))(using *)
     }
 
     "add a failed to upload to deskpro to the uploaded files repository if create blob fails on second attempt" in new Setup {
@@ -124,31 +124,31 @@ class UpscanCallbackDispatcherSpec extends AsyncHmrcSpec with FixedClock {
 
       when(mockUploadedFileRepository.fetchByFileReference(*)).thenReturn(Future.successful(Some(deskproUploadedFailed)))
       when(mockUploadedFileRepository.createOrUpdate(*)).thenReturn(Future.successful(deskproUploadedFailed))
-      when(mockUpscanDownloadConnector.stream(*)(*)).thenReturn(Future.successful(stream))
-      when(mockDeskproConnector.createBlob(*, *, *, *, *)(*)).thenReturn(Future.successful(DeskproBlobCreationFailure("error message")))
-      when(mockTicketService.updateMessageAttachmentsIfRequired(*, *)(*)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
+      when(mockUpscanDownloadConnector.stream(*)(using *)).thenReturn(Future.successful(stream))
+      when(mockDeskproConnector.createBlob(*, *, *, *, *)(using *)).thenReturn(Future.successful(DeskproBlobCreationFailure("error message")))
+      when(mockTicketService.updateMessageAttachmentsIfRequired(*, *)(using *)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
 
       val result = await(underTest.handleCallback(callbackReady))
 
       result shouldBe DeskproTicketMessageSuccess
       verify(mockUploadedFileRepository).createOrUpdate(eqTo(deskproUploadedFailed2))
-      verify(mockUpscanDownloadConnector).stream(eqTo(url))(*)
-      verify(mockDeskproConnector).createBlob(eqTo("filename"), eqTo("text/plain"), eqTo(1000), eqTo(fileReference.value), eqTo(stream))(*)
-      verify(mockTicketService).updateMessageAttachmentsIfRequired(eqTo(fileReference.value), eqTo(None))(*)
+      verify(mockUpscanDownloadConnector).stream(eqTo(url))(using *)
+      verify(mockDeskproConnector).createBlob(eqTo("filename"), eqTo("text/plain"), eqTo(1000), eqTo(fileReference.value), eqTo(stream))(using *)
+      verify(mockTicketService).updateMessageAttachmentsIfRequired(eqTo(fileReference.value), eqTo(None))(using *)
     }
 
     "successfully add a failed callback to the uploaded files repository" in new Setup {
 
       when(mockUploadedFileRepository.createOrUpdate(*)).thenReturn(Future.successful(uploadedFailed))
-      when(mockTicketService.updateMessageAttachmentsIfRequired(*, *)(*)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
+      when(mockTicketService.updateMessageAttachmentsIfRequired(*, *)(using *)).thenReturn(Future.successful(DeskproTicketMessageSuccess))
 
       val result = await(underTest.handleCallback(callbackFailed))
 
       result shouldBe DeskproTicketMessageSuccess
       verify(mockUploadedFileRepository).createOrUpdate(eqTo(uploadedFailed))
-      verify(mockTicketService).updateMessageAttachmentsIfRequired(eqTo(fileReference.value), eqTo(None))(*)
-      verify(mockUpscanDownloadConnector, never).stream(*)(*)
-      verify(mockDeskproConnector, never).createBlob(*, *, *, *, *)(*)
+      verify(mockTicketService).updateMessageAttachmentsIfRequired(eqTo(fileReference.value), eqTo(None))(using *)
+      verify(mockUpscanDownloadConnector, never).stream(*)(using *)
+      verify(mockDeskproConnector, never).createBlob(*, *, *, *, *)(using *)
     }
   }
 }

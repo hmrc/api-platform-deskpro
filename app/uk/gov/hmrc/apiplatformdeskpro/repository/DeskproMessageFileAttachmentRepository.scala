@@ -34,11 +34,11 @@ import uk.gov.hmrc.mongo.play.json.formats.MongoJavatimeFormats
 import uk.gov.hmrc.apiplatform.modules.common.services.ClockNow
 
 @Singleton
-class DeskproMessageFileAttachmentRepository @Inject() (mongo: MongoComponent, val clock: Clock)(implicit val ec: ExecutionContext)
+class DeskproMessageFileAttachmentRepository @Inject() (mongo: MongoComponent, val clock: Clock)(using ExecutionContext)
     extends PlayMongoRepository[DeskproMessageFileAttachment](
       collectionName = "deskproMessageFileAttachment",
       mongoComponent = mongo,
-      domainFormat = DeskproMessageFileAttachment.format,
+      domainFormat = DeskproMessageFileAttachment.given_OFormat_DeskproMessageFileAttachment,
       indexes = Seq(
         IndexModel(
           ascending("ticketId", "messageId"),

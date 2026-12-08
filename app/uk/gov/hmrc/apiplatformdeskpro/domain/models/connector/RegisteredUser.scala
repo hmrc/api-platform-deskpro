@@ -23,5 +23,5 @@ import uk.gov.hmrc.apiplatform.modules.common.domain.models.{LaxEmailAddress, Us
 case class RegisteredUser(email: LaxEmailAddress, userId: UserId, firstName: String, lastName: String)
 
 object RegisteredUser {
-  implicit val format: OFormat[RegisteredUser] = Json.format[RegisteredUser]
+  given OFormat[RegisteredUser] = Json.format[RegisteredUser]
 }

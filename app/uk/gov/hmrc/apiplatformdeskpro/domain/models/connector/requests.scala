@@ -22,7 +22,7 @@ import play.api.libs.json.JsonConfiguration.Aux
 import play.api.libs.json.JsonNaming.SnakeCase
 import play.api.libs.json.{Format, Json, JsonConfiguration, OFormat}
 
-import uk.gov.hmrc.apiplatform.modules.common.domain.services.SealedTraitJsonFormatting
+import uk.gov.hmrc.apiplatform.modules.common.domain.services.SimpleEnumJsonFormatting
 
 sealed trait QueryPersonRequest
 
@@ -32,8 +32,8 @@ case class GetOrganisationByPersonEmailRequest(
   )
 
 object GetOrganisationByPersonEmailRequest extends QueryPersonRequest {
-  implicit val config: Aux[Json.MacroOptions]                       = JsonConfiguration(SnakeCase)
-  implicit val format: OFormat[GetOrganisationByPersonEmailRequest] = Json.format[GetOrganisationByPersonEmailRequest]
+  given Aux[Json.MacroOptions]                       = JsonConfiguration(SnakeCase)
+  given OFormat[GetOrganisationByPersonEmailRequest] = Json.format[GetOrganisationByPersonEmailRequest]
 }
 
 case class GetPersonByEmailRequest(
@@ -41,8 +41,8 @@ case class GetPersonByEmailRequest(
   )
 
 object GetPersonByEmailRequest extends QueryPersonRequest {
-  implicit val config: Aux[Json.MacroOptions]           = JsonConfiguration(SnakeCase)
-  implicit val format: OFormat[GetPersonByEmailRequest] = Json.format[GetPersonByEmailRequest]
+  given Aux[Json.MacroOptions]           = JsonConfiguration(SnakeCase)
+  given OFormat[GetPersonByEmailRequest] = Json.format[GetPersonByEmailRequest]
 }
 
 case class UpdateTicketStatusRequest(
@@ -50,7 +50,7 @@ case class UpdateTicketStatusRequest(
   )
 
 object UpdateTicketStatusRequest {
-  implicit val updateTicketStatusRequestFormat: Format[UpdateTicketStatusRequest] = Json.format[UpdateTicketStatusRequest]
+  given Format[UpdateTicketStatusRequest] = Json.format[UpdateTicketStatusRequest]
 }
 
 case class CreateResponseRequest(
@@ -61,7 +61,7 @@ case class CreateResponseRequest(
 object CreateResponseRequest {
   def fromRaw(person: String, message: String): CreateResponseRequest = CreateResponseRequest(person, message.replaceAll(Properties.lineSeparator, "<br>"))
 
-  implicit val createResponseRequestFormat: Format[CreateResponseRequest] = Json.format[CreateResponseRequest]
+  given Format[CreateResponseRequest] = Json.format[CreateResponseRequest]
 }
 
 case class AttachmentRequest(
@@ -71,7 +71,7 @@ case class AttachmentRequest(
 object AttachmentRequest {
   def fromRaw(blobAuth: String): AttachmentRequest = AttachmentRequest(blobAuth)
 
-  implicit val attachmentRequestFormat: Format[AttachmentRequest] = Json.format[AttachmentRequest]
+  given Format[AttachmentRequest] = Json.format[AttachmentRequest]
 }
 
 case class CreateMessageRequest(
@@ -85,7 +85,7 @@ object CreateMessageRequest {
   def fromRaw(message: String, person: String, attachments: Map[String, AttachmentRequest]): CreateMessageRequest =
     CreateMessageRequest(message.replaceAll(Properties.lineSeparator, "<br>"), person, attachments)
 
-  implicit val createMessageRequestFormat: Format[CreateMessageRequest] = Json.format[CreateMessageRequest]
+  given Format[CreateMessageRequest] = Json.format[CreateMessageRequest]
 }
 
 case class UpdateMessageRequest(
@@ -94,22 +94,20 @@ case class UpdateMessageRequest(
   )
 
 object UpdateMessageRequest {
-  implicit val updateMessageRequestFormat: Format[UpdateMessageRequest] = Json.format[UpdateMessageRequest]
+  given Format[UpdateMessageRequest] = Json.format[UpdateMessageRequest]
 }
 
-sealed abstract class TicketStatus(val value: String) {
+enum TicketStatus(val value: String) {
+  case AwaitingAgent extends TicketStatus("awaiting_agent")
+  case Resolved      extends TicketStatus("resolved")
+
   override def toString: String = value
 }
 
 object TicketStatus {
-  case object AwaitingAgent extends TicketStatus("awaiting_agent")
-  case object Resolved      extends TicketStatus("resolved")
-
-  val values: Set[TicketStatus] = Set(AwaitingAgent, Resolved)
-
   def apply(text: String): Option[TicketStatus] = TicketStatus.values.find(_.value == text)
 
-  implicit val format: Format[TicketStatus] = SealedTraitJsonFormatting.createFormatFor[TicketStatus]("Ticket Status", apply(_))
+  given Format[TicketStatus] = SimpleEnumJsonFormatting.createStringFormatFor[TicketStatus]("Ticket Status", apply(_))
 }
 
 /*
@@ -123,7 +121,7 @@ case class BatchRequestDetails(
   )
 
 object BatchRequestDetails {
-  implicit val format: OFormat[BatchRequestDetails] = Json.format[BatchRequestDetails]
+  given OFormat[BatchRequestDetails] = Json.format[BatchRequestDetails]
 }
 
 sealed trait BatchDetails
@@ -135,7 +133,7 @@ case class BatchTicketRequest(
   )
 
 object BatchTicketRequest extends BatchDetails {
-  implicit val format: OFormat[BatchTicketRequest] = Json.format[BatchTicketRequest]
+  given OFormat[BatchTicketRequest] = Json.format[BatchTicketRequest]
 }
 
 case class BatchRequest(
@@ -143,5 +141,5 @@ case class BatchRequest(
   )
 
 object BatchRequest {
-  implicit val format: OFormat[BatchRequest] = Json.format[BatchRequest]
+  given OFormat[BatchRequest] = Json.format[BatchRequest]
 }

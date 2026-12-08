@@ -20,7 +20,7 @@ import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
 import uk.gov.hmrc.apiplatformdeskpro.connector.DeskproConnector
-import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector.*
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.mongo.DeskproPersonCache
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.{DeskproPersonNotFound, DeskproPersonUpdateFailure, DeskproPersonUpdateSuccess}
 import uk.gov.hmrc.apiplatformdeskpro.repository.DeskproPersonCacheRepository
@@ -33,7 +33,7 @@ import uk.gov.hmrc.apiplatform.modules.common.utils.FixedClock
 class PersonServiceSpec extends AsyncHmrcSpec with FixedClock {
 
   trait Setup {
-    implicit val hc: HeaderCarrier = HeaderCarrier()
+    given hc: HeaderCarrier = HeaderCarrier()
 
     val mockDeskproConnector: DeskproConnector                         = mock[DeskproConnector]
     val mockDeskproPersonCacheRepository: DeskproPersonCacheRepository = mock[DeskproPersonCacheRepository]
@@ -60,7 +60,7 @@ class PersonServiceSpec extends AsyncHmrcSpec with FixedClock {
         result shouldBe personId1
 
         verify(mockDeskproPersonCacheRepository).fetchByEmailAddress(eqTo(personEmail1))
-        verify(mockDeskproConnector, never).getPersonForEmail(eqTo(personEmail1))(*)
+        verify(mockDeskproConnector, never).getPersonForEmail(eqTo(personEmail1))(using *)
         verify(mockDeskproPersonCacheRepository, never).saveDeskproPersonCache(*)
       }
 
@@ -72,7 +72,7 @@ class PersonServiceSpec extends AsyncHmrcSpec with FixedClock {
 
         when(mockDeskproPersonCacheRepository.fetchByEmailAddress(eqTo(personEmail1)))
           .thenReturn(Future.successful(None))
-        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(*))
+        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(using *))
           .thenReturn(Future.successful(wrapper))
         when(mockDeskproPersonCacheRepository.saveDeskproPersonCache(*))
           .thenReturn(Future.successful(DeskproPersonCache(personEmail1, personId1, instant)))
@@ -82,7 +82,7 @@ class PersonServiceSpec extends AsyncHmrcSpec with FixedClock {
         result shouldBe personId1
 
         verify(mockDeskproPersonCacheRepository).fetchByEmailAddress(eqTo(personEmail1))
-        verify(mockDeskproConnector).getPersonForEmail(eqTo(personEmail1))(*)
+        verify(mockDeskproConnector).getPersonForEmail(eqTo(personEmail1))(using *)
         verify(mockDeskproPersonCacheRepository).saveDeskproPersonCache(eqTo(DeskproPersonCache(personEmail1, personId1, instant)))
       }
 
@@ -94,7 +94,7 @@ class PersonServiceSpec extends AsyncHmrcSpec with FixedClock {
 
         when(mockDeskproPersonCacheRepository.fetchByEmailAddress(eqTo(personEmail1)))
           .thenReturn(Future.successful(None))
-        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(*))
+        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(using *))
           .thenReturn(Future.successful(wrapper))
 
         intercept[DeskproPersonNotFound] {
@@ -102,7 +102,7 @@ class PersonServiceSpec extends AsyncHmrcSpec with FixedClock {
         }
 
         verify(mockDeskproPersonCacheRepository).fetchByEmailAddress(eqTo(personEmail1))
-        verify(mockDeskproConnector).getPersonForEmail(eqTo(personEmail1))(*)
+        verify(mockDeskproConnector).getPersonForEmail(eqTo(personEmail1))(using *)
       }
     }
 
@@ -115,19 +115,19 @@ class PersonServiceSpec extends AsyncHmrcSpec with FixedClock {
 
         when(mockDeskproPersonCacheRepository.fetchByEmailAddress(eqTo(personEmail1)))
           .thenReturn(Future.successful(None))
-        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(*))
+        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(using *))
           .thenReturn(Future.successful(wrapper))
         when(mockDeskproPersonCacheRepository.saveDeskproPersonCache(*))
           .thenReturn(Future.successful(DeskproPersonCache(personEmail1, personId1, instant)))
-        when(mockDeskproConnector.updatePerson(eqTo(personId1), eqTo(personName2))(*))
+        when(mockDeskproConnector.updatePerson(eqTo(personId1), eqTo(personName2))(using *))
           .thenReturn(Future.successful(DeskproPersonUpdateSuccess))
 
         val result = await(underTest.updatePersonByEmail(personEmail1, personName2))
 
         result shouldBe DeskproPersonUpdateSuccess
 
-        verify(mockDeskproConnector).getPersonForEmail(eqTo(personEmail1))(*)
-        verify(mockDeskproConnector).updatePerson(eqTo(personId1), eqTo(personName2))(*)
+        verify(mockDeskproConnector).getPersonForEmail(eqTo(personEmail1))(using *)
+        verify(mockDeskproConnector).updatePerson(eqTo(personId1), eqTo(personName2))(using *)
       }
 
       "return DeskproPersonUpdateFailure when person is found but failed to update" in new Setup {
@@ -138,18 +138,18 @@ class PersonServiceSpec extends AsyncHmrcSpec with FixedClock {
 
         when(mockDeskproPersonCacheRepository.fetchByEmailAddress(eqTo(personEmail1)))
           .thenReturn(Future.successful(None))
-        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(*))
+        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(using *))
           .thenReturn(Future.successful(wrapper))
         when(mockDeskproPersonCacheRepository.saveDeskproPersonCache(*))
           .thenReturn(Future.successful(DeskproPersonCache(personEmail1, personId1, instant)))
-        when(mockDeskproConnector.updatePerson(eqTo(personId1), eqTo(personName2))(*))
+        when(mockDeskproConnector.updatePerson(eqTo(personId1), eqTo(personName2))(using *))
           .thenReturn(Future.successful(DeskproPersonUpdateFailure))
 
         val result = await(underTest.updatePersonByEmail(personEmail1, personName2))
 
         result shouldBe DeskproPersonUpdateFailure
 
-        verify(mockDeskproConnector).getPersonForEmail(eqTo(personEmail1))(*)
+        verify(mockDeskproConnector).getPersonForEmail(eqTo(personEmail1))(using *)
       }
 
       "throw an DeskproPersonNotFound exception when person is not found" in new Setup {
@@ -160,20 +160,20 @@ class PersonServiceSpec extends AsyncHmrcSpec with FixedClock {
 
         when(mockDeskproPersonCacheRepository.fetchByEmailAddress(eqTo(personEmail1)))
           .thenReturn(Future.successful(None))
-        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(*))
+        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(using *))
           .thenReturn(Future.successful(wrapper))
 
         intercept[DeskproPersonNotFound] {
           await(underTest.updatePersonByEmail(personEmail1, personName2))
         }
 
-        verify(mockDeskproConnector, never).updatePerson(*, *)(*)
+        verify(mockDeskproConnector, never).updatePerson(*, *)(using *)
       }
 
       "propagate an Upstream error in getPersonForEmail" in new Setup {
         when(mockDeskproPersonCacheRepository.fetchByEmailAddress(eqTo(personEmail1)))
           .thenReturn(Future.successful(None))
-        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(*))
+        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(using *))
           .thenReturn(Future.failed(UpstreamErrorResponse("auth fail", 401)))
 
         intercept[UpstreamErrorResponse] {
@@ -191,19 +191,19 @@ class PersonServiceSpec extends AsyncHmrcSpec with FixedClock {
 
         when(mockDeskproPersonCacheRepository.fetchByEmailAddress(eqTo(personEmail1)))
           .thenReturn(Future.successful(None))
-        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(*))
+        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(using *))
           .thenReturn(Future.successful(wrapper))
         when(mockDeskproPersonCacheRepository.saveDeskproPersonCache(*))
           .thenReturn(Future.successful(DeskproPersonCache(personEmail1, personId1, instant)))
-        when(mockDeskproConnector.markPersonInactive(eqTo(personId1))(*))
+        when(mockDeskproConnector.markPersonInactive(eqTo(personId1))(using *))
           .thenReturn(Future.successful(DeskproPersonUpdateSuccess))
 
         val result = await(underTest.markPersonInactive(personEmail1))
 
         result shouldBe DeskproPersonUpdateSuccess
 
-        verify(mockDeskproConnector).getPersonForEmail(eqTo(personEmail1))(*)
-        verify(mockDeskproConnector).markPersonInactive(eqTo(personId1))(*)
+        verify(mockDeskproConnector).getPersonForEmail(eqTo(personEmail1))(using *)
+        verify(mockDeskproConnector).markPersonInactive(eqTo(personId1))(using *)
       }
 
       "return DeskproPersonUpdateFailure when person is found but failed to update" in new Setup {
@@ -214,19 +214,19 @@ class PersonServiceSpec extends AsyncHmrcSpec with FixedClock {
 
         when(mockDeskproPersonCacheRepository.fetchByEmailAddress(eqTo(personEmail1)))
           .thenReturn(Future.successful(None))
-        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(*))
+        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(using *))
           .thenReturn(Future.successful(wrapper))
         when(mockDeskproPersonCacheRepository.saveDeskproPersonCache(*))
           .thenReturn(Future.successful(DeskproPersonCache(personEmail1, personId1, instant)))
-        when(mockDeskproConnector.markPersonInactive(eqTo(personId1))(*))
+        when(mockDeskproConnector.markPersonInactive(eqTo(personId1))(using *))
           .thenReturn(Future.successful(DeskproPersonUpdateFailure))
 
         val result = await(underTest.markPersonInactive(personEmail1))
 
         result shouldBe DeskproPersonUpdateFailure
 
-        verify(mockDeskproConnector).getPersonForEmail(eqTo(personEmail1))(*)
-        verify(mockDeskproConnector).markPersonInactive(eqTo(personId1))(*)
+        verify(mockDeskproConnector).getPersonForEmail(eqTo(personEmail1))(using *)
+        verify(mockDeskproConnector).markPersonInactive(eqTo(personId1))(using *)
       }
 
       "throw an DeskproPersonNotFound exception when person is not found" in new Setup {
@@ -237,20 +237,20 @@ class PersonServiceSpec extends AsyncHmrcSpec with FixedClock {
 
         when(mockDeskproPersonCacheRepository.fetchByEmailAddress(eqTo(personEmail1)))
           .thenReturn(Future.successful(None))
-        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(*))
+        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(using *))
           .thenReturn(Future.successful(wrapper))
 
         intercept[DeskproPersonNotFound] {
           await(underTest.markPersonInactive(personEmail1))
         }
 
-        verify(mockDeskproConnector, never).updatePerson(*, *)(*)
+        verify(mockDeskproConnector, never).updatePerson(*, *)(using *)
       }
 
       "propagate an Upstream error in getPersonForEmail" in new Setup {
         when(mockDeskproPersonCacheRepository.fetchByEmailAddress(eqTo(personEmail1)))
           .thenReturn(Future.successful(None))
-        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(*))
+        when(mockDeskproConnector.getPersonForEmail(eqTo(personEmail1))(using *))
           .thenReturn(Future.failed(UpstreamErrorResponse("auth fail", 401)))
 
         intercept[UpstreamErrorResponse] {

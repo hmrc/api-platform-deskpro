@@ -36,7 +36,7 @@ class MigratedUserRepositoryISpec extends AsyncHmrcSpec
     with DefaultPlayMongoRepositorySupport[MigratedUser]
     with FixedClock {
 
-  implicit val materializer: Materializer = NoMaterializer
+  given materializer: Materializer = NoMaterializer
 
   private val migratedUserRepository                                   = new MigratedUserRepository(mongoComponent, FixedClock.clock)
   override protected val repository: PlayMongoRepository[MigratedUser] = migratedUserRepository

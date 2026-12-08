@@ -21,15 +21,15 @@ import scala.concurrent.ExecutionContext
 
 import play.api.libs.json.Json
 import play.api.mvc.{Action, AnyContent, ControllerComponents}
-import uk.gov.hmrc.apiplatformdeskpro.domain.models._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.*
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.connector.DeskproTicketCreated
 import uk.gov.hmrc.apiplatformdeskpro.service.TicketService
 import uk.gov.hmrc.apiplatformdeskpro.utils.ApplicationLogger
-import uk.gov.hmrc.internalauth.client.{BackendAuthComponents, _}
+import uk.gov.hmrc.internalauth.client.{BackendAuthComponents, *}
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 
 @Singleton
-class CreateTicketController @Inject() (ticketService: TicketService, cc: ControllerComponents, auth: BackendAuthComponents)(implicit val ec: ExecutionContext)
+class CreateTicketController @Inject() (ticketService: TicketService, cc: ControllerComponents, auth: BackendAuthComponents)(using ExecutionContext)
     extends BackendController(cc)
     with ApplicationLogger with JsonUtils {
 

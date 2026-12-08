@@ -35,7 +35,7 @@ class UploadedFileRepositoryISpec extends AsyncHmrcSpec
     with DefaultPlayMongoRepositorySupport[UploadedFile]
     with FixedClock {
 
-  implicit val materializer: Materializer = NoMaterializer
+  given materializer: Materializer = NoMaterializer
 
   private val uploadedFileRepo                                         = new UploadedFileRepository(mongoComponent, FixedClock.clock)
   override protected val repository: PlayMongoRepository[UploadedFile] = uploadedFileRepo

@@ -16,21 +16,21 @@
 
 package uk.gov.hmrc.apiplatformdeskpro.controller
 
-import org.scalatest.matchers.must.Matchers.convertToAnyMustWrapper
 import org.scalatestplus.play.guice.GuiceOneServerPerSuite
 
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.libs.json.Json
-import play.api.test.Helpers._
+import play.api.libs.ws.WSBodyWritables
+import play.api.test.Helpers.*
 import play.api.test.WsTestClient
-import uk.gov.hmrc.apiplatformdeskpro.domain.models._
+import uk.gov.hmrc.apiplatformdeskpro.domain.models.*
 import uk.gov.hmrc.apiplatformdeskpro.stubs.{DeskproStub, InternalAuthStub}
 import uk.gov.hmrc.apiplatformdeskpro.utils.{AsyncHmrcSpec, ConfigBuilder}
 import uk.gov.hmrc.http.test.WireMockSupport
 
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
 
-class OrganisationControllerISpec extends AsyncHmrcSpec with WireMockSupport with ConfigBuilder with GuiceOneServerPerSuite with WsTestClient {
+class OrganisationControllerISpec extends AsyncHmrcSpec with WireMockSupport with ConfigBuilder with GuiceOneServerPerSuite with WsTestClient with WSBodyWritables {
 
   override def fakeApplication() = GuiceApplicationBuilder()
     .configure(stubConfig(wireMockPort))
@@ -38,9 +38,9 @@ class OrganisationControllerISpec extends AsyncHmrcSpec with WireMockSupport wit
 
   trait Setup extends DeskproStub with InternalAuthStub {
 
-    val token                 = "123456"
-    val underTest             = app.injector.instanceOf[OrganisationController]
-    implicit val appPort: Int = port
+    val token          = "123456"
+    val underTest      = app.injector.instanceOf[OrganisationController]
+    given appPort: Int = port
   }
 
   "getOrganisation" should {
@@ -52,9 +52,9 @@ class OrganisationControllerISpec extends AsyncHmrcSpec with WireMockSupport wit
 
       val response = await(wsUrl(s"/organisation/$orgId").addHttpHeaders("Authorization" -> token).get())
 
-      response.status mustBe OK
+      response.status shouldBe OK
 
-      Json.parse(response.body).as[DeskproOrganisation] mustBe
+      Json.parse(response.body).as[DeskproOrganisation] shouldBe
         DeskproOrganisation(
           organisationId = OrganisationId("1"),
           organisationName = "Example Accounting",
@@ -67,7 +67,7 @@ class OrganisationControllerISpec extends AsyncHmrcSpec with WireMockSupport wit
       val orgId: OrganisationId = OrganisationId("1")
       GetOrganisationById.stubFailure(orgId)
 
-      await(wsUrl(s"/organisation/$orgId").addHttpHeaders("Authorization" -> token).get()).status mustBe NOT_FOUND
+      await(wsUrl(s"/organisation/$orgId").addHttpHeaders("Authorization" -> token).get()).status shouldBe NOT_FOUND
     }
   }
 
@@ -82,8 +82,8 @@ class OrganisationControllerISpec extends AsyncHmrcSpec with WireMockSupport wit
         .addHttpHeaders("Authorization" -> token)
         .post(Json.parse(s"""{"email": "${personEmail.text}"}""")))
 
-      response.status mustBe OK
-      Json.parse(response.body).as[List[DeskproOrganisation]] mustBe
+      response.status shouldBe OK
+      Json.parse(response.body).as[List[DeskproOrganisation]] shouldBe
         List(
           DeskproOrganisation(
             organisationId = OrganisationId("1"),

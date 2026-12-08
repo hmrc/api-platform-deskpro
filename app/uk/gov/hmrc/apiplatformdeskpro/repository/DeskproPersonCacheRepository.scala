@@ -36,16 +36,16 @@ import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
 
 object DeskproPersonCacheRepository {
   import play.api.libs.json._
-  implicit val dateFormat: Format[Instant]         = MongoJavatimeFormats.instantFormat
-  implicit val format: OFormat[DeskproPersonCache] = Json.format[DeskproPersonCache]
+  given Format[Instant]             = MongoJavatimeFormats.instantFormat
+  given OFormat[DeskproPersonCache] = Json.format[DeskproPersonCache]
 }
 
 @Singleton
-class DeskproPersonCacheRepository @Inject() (mongo: MongoComponent, appConfig: AppConfig)(implicit val ec: ExecutionContext)
+class DeskproPersonCacheRepository @Inject() (mongo: MongoComponent, appConfig: AppConfig)(using ExecutionContext)
     extends PlayMongoRepository[DeskproPersonCache](
       collectionName = "deskproPersonCache",
       mongoComponent = mongo,
-      domainFormat = DeskproPersonCacheRepository.format,
+      domainFormat = DeskproPersonCacheRepository.given_OFormat_DeskproPersonCache,
       indexes = Seq(
         IndexModel(
           ascending("emailAddress"),

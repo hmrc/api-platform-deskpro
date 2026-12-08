@@ -21,5 +21,5 @@ import play.api.libs.json.{Json, OFormat}
 case class CreateTicketResponse(ref: Option[String], id: Option[Int])
 
 object CreateTicketResponse {
-  implicit val format: OFormat[CreateTicketResponse] = Json.format[CreateTicketResponse]
+  given OFormat[CreateTicketResponse] = Json.format[CreateTicketResponse]
 }

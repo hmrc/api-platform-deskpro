@@ -23,5 +23,5 @@ import uk.gov.hmrc.apiplatform.modules.common.domain.models.LaxEmailAddress
 case class GetOrganisationByEmailRequest(email: LaxEmailAddress)
 
 object GetOrganisationByEmailRequest {
-  implicit val getOrganisationByEmailRequest: OFormat[GetOrganisationByEmailRequest] = Json.format[GetOrganisationByEmailRequest]
+  given OFormat[GetOrganisationByEmailRequest] = Json.format[GetOrganisationByEmailRequest]
 }

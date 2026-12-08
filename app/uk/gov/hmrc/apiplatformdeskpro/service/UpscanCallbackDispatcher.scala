@@ -37,17 +37,17 @@ class UpscanCallbackDispatcher @Inject() (
     deskproConnector: DeskproConnector,
     upscanDownloadConnector: UpscanDownloadConnector,
     val clock: Clock
-  )(implicit val ec: ExecutionContext
+  )(using ExecutionContext
   ) extends ApplicationLogger with ClockNow {
 
-  def handleCallback(callback: UpscanCallbackBody)(implicit hc: HeaderCarrier): Future[DeskproTicketMessageResult] = {
+  def handleCallback(callback: UpscanCallbackBody)(using HeaderCarrier): Future[DeskproTicketMessageResult] = {
     callback match {
       case r: ReadyCallbackBody  => handleSuccessfulCallback(r)
       case f: FailedCallbackBody => handleFailedCallback(f)
     }
   }
 
-  private def handleSuccessfulCallback(readyCallBack: ReadyCallbackBody)(implicit hc: HeaderCarrier): Future[DeskproTicketMessageResult] = {
+  private def handleSuccessfulCallback(readyCallBack: ReadyCallbackBody)(using HeaderCarrier): Future[DeskproTicketMessageResult] = {
     logger.info(s"Upscan callback upload ready: ${readyCallBack.reference.value} - fileName: ${readyCallBack.uploadDetails.fileName}, fileType: ${readyCallBack.uploadDetails.fileMimeType}, size: ${readyCallBack.uploadDetails.size}")
     def getAttempt(maybePreviousUploadedFile: Option[UploadedFile]): Int                   = {
       maybePreviousUploadedFile match {
@@ -98,20 +98,20 @@ class UpscanCallbackDispatcher @Inject() (
                                      readyCallBack.reference.value,
                                      source
                                    )
-      newUploadedFile           <- uploadedFileRepository.createOrUpdate(UploadedFile(readyCallBack.reference.value, getUploadStatus(blobResponseResult, attempt), instant))
+      _                         <- uploadedFileRepository.createOrUpdate(UploadedFile(readyCallBack.reference.value, getUploadStatus(blobResponseResult, attempt), instant))
       result                    <- ticketService.updateMessageAttachmentsIfRequired(readyCallBack.reference.value, getBlobDetails(blobResponseResult))
     } yield result
   }
 
-  private def handleFailedCallback(failedCallBack: FailedCallbackBody)(implicit hc: HeaderCarrier): Future[DeskproTicketMessageResult] = {
+  private def handleFailedCallback(failedCallBack: FailedCallbackBody)(using HeaderCarrier): Future[DeskproTicketMessageResult] = {
     logger.info(s"Upscan callback upload failed: ${failedCallBack.reference.value} - ${failedCallBack.failureDetails.message}, ${failedCallBack.failureDetails.failureReason}")
     for {
-      uploadedFile <- uploadedFileRepository.createOrUpdate(UploadedFile(
-                        failedCallBack.reference.value,
-                        UploadStatus.Failed(failedCallBack.failureDetails.message, failedCallBack.failureDetails.failureReason),
-                        instant
-                      ))
-      result       <- ticketService.updateMessageAttachmentsIfRequired(failedCallBack.reference.value, None)
+      _      <- uploadedFileRepository.createOrUpdate(UploadedFile(
+                  failedCallBack.reference.value,
+                  UploadStatus.Failed(failedCallBack.failureDetails.message, failedCallBack.failureDetails.failureReason),
+                  instant
+                ))
+      result <- ticketService.updateMessageAttachmentsIfRequired(failedCallBack.reference.value, None)
     } yield result
   }
 }

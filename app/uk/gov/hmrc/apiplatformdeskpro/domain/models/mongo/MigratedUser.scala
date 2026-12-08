@@ -25,5 +25,5 @@ import uk.gov.hmrc.apiplatform.modules.common.domain.models.{LaxEmailAddress, Us
 case class MigratedUser(emailAddress: LaxEmailAddress, userId: UserId, migratedAt: Instant)
 
 object MigratedUser {
-  implicit val format: OFormat[MigratedUser] = Json.format[MigratedUser]
+  given OFormat[MigratedUser] = Json.format[MigratedUser]
 }

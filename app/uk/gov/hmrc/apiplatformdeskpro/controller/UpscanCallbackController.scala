@@ -25,15 +25,13 @@ import uk.gov.hmrc.apiplatformdeskpro.domain.models.controller.UpscanCallbackBod
 import uk.gov.hmrc.apiplatformdeskpro.domain.models.{DeskproTicketMessageFailure, DeskproTicketMessageNotFound, DeskproTicketMessageSuccess}
 import uk.gov.hmrc.apiplatformdeskpro.service.UpscanCallbackDispatcher
 import uk.gov.hmrc.apiplatformdeskpro.utils.ApplicationLogger
-import uk.gov.hmrc.internalauth.client._
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 
 @Singleton
 class UpscanCallbackController @Inject() (
     upscanCallbackDispatcher: UpscanCallbackDispatcher,
-    cc: ControllerComponents,
-    auth: BackendAuthComponents
-  )(implicit val ec: ExecutionContext
+    cc: ControllerComponents
+  )(using ExecutionContext
   ) extends BackendController(cc)
     with ApplicationLogger with JsonUtils {
 

@@ -19,33 +19,33 @@ package uk.gov.hmrc.apiplatformdeskpro.domain.models.connector
 import java.time.Instant
 
 import play.api.libs.functional.syntax.toFunctionalBuilderOps
-import play.api.libs.json._
+import play.api.libs.json.*
 
 import uk.gov.hmrc.apiplatform.modules.common.domain.services.InstantJsonFormatter
 
 case class DeskproOrganisationResponse(id: Int, name: String)
 
 object DeskproOrganisationResponse {
-  implicit val reads: Reads[DeskproOrganisationResponse] = Json.reads[DeskproOrganisationResponse]
+  given Reads[DeskproOrganisationResponse] = Json.reads[DeskproOrganisationResponse]
 }
 
 case class DeskproOrganisationWrapperResponse(data: DeskproOrganisationResponse)
 
 object DeskproOrganisationWrapperResponse {
-  implicit val reads: Reads[DeskproOrganisationWrapperResponse] = Json.reads[DeskproOrganisationWrapperResponse]
+  given Reads[DeskproOrganisationWrapperResponse] = Json.reads[DeskproOrganisationWrapperResponse]
 }
 
 case class DeskproPersonResponse(id: Int, primary_email: Option[String], name: String)
 
 object DeskproPersonResponse {
-  implicit val reads: Reads[DeskproPersonResponse] = Json.reads[DeskproPersonResponse]
+  given Reads[DeskproPersonResponse] = Json.reads[DeskproPersonResponse]
 }
 
 case class DeskproLinkedOrganisationObject(organisations: Map[String, DeskproOrganisationResponse])
 
 object DeskproLinkedOrganisationObject {
 
-  implicit val reads: Reads[DeskproLinkedOrganisationObject] = (__ \ "organization")
+  given Reads[DeskproLinkedOrganisationObject] = (__ \ "organization")
     .readWithDefault(Map.empty[String, DeskproOrganisationResponse])
     .map(DeskproLinkedOrganisationObject(_))
 }
@@ -53,14 +53,14 @@ object DeskproLinkedOrganisationObject {
 case class DeskproLinkedOrganisationWrapper(data: List[DeskproPersonResponse], linked: DeskproLinkedOrganisationObject)
 
 object DeskproLinkedOrganisationWrapper {
-  implicit val format: Reads[DeskproLinkedOrganisationWrapper] = Json.reads[DeskproLinkedOrganisationWrapper]
+  given Reads[DeskproLinkedOrganisationWrapper] = Json.reads[DeskproLinkedOrganisationWrapper]
 }
 
 case class DeskproPaginationResponse(currentPage: Int, totalPages: Int)
 
 object DeskproPaginationResponse {
 
-  implicit val reads: Reads[DeskproPaginationResponse] = (
+  given Reads[DeskproPaginationResponse] = (
     (__ \ "current_page").read[Int] and
       (__ \ "total_pages").read[Int]
   )((current, total) => DeskproPaginationResponse(current, total))
@@ -69,13 +69,13 @@ object DeskproPaginationResponse {
 case class DeskproMetaResponse(pagination: DeskproPaginationResponse)
 
 object DeskproMetaResponse {
-  implicit val reads: Reads[DeskproMetaResponse] = Json.reads[DeskproMetaResponse]
+  given Reads[DeskproMetaResponse] = Json.reads[DeskproMetaResponse]
 }
 
 case class DeskproPeopleResponse(data: List[DeskproPersonResponse], meta: DeskproMetaResponse)
 
 object DeskproPeopleResponse {
-  implicit val reads: Reads[DeskproPeopleResponse] = Json.reads[DeskproPeopleResponse]
+  given Reads[DeskproPeopleResponse] = Json.reads[DeskproPeopleResponse]
 }
 
 case class DeskproTicketResponse(
@@ -91,73 +91,73 @@ case class DeskproTicketResponse(
   )
 
 object DeskproTicketResponse {
-  implicit val instantFormatter: Reads[Instant] = InstantJsonFormatter.lenientInstantReads
+  given Reads[Instant] = InstantJsonFormatter.lenientInstantReads
 
-  implicit val reads: Reads[DeskproTicketResponse] = Json.reads[DeskproTicketResponse]
+  given Reads[DeskproTicketResponse] = Json.reads[DeskproTicketResponse]
 }
 
 case class DeskproTicketsWrapperResponse(data: List[DeskproTicketResponse])
 
 object DeskproTicketsWrapperResponse {
-  implicit val reads: Reads[DeskproTicketsWrapperResponse] = Json.reads[DeskproTicketsWrapperResponse]
+  given Reads[DeskproTicketsWrapperResponse] = Json.reads[DeskproTicketsWrapperResponse]
 }
 
 case class DeskproTicketWrapperResponse(data: DeskproTicketResponse)
 
 object DeskproTicketWrapperResponse {
-  implicit val reads: Reads[DeskproTicketWrapperResponse] = Json.reads[DeskproTicketWrapperResponse]
+  given Reads[DeskproTicketWrapperResponse] = Json.reads[DeskproTicketWrapperResponse]
 }
 
 case class DeskproBlobResponse(blob_id: Int, blob_auth: String, download_url: String, filename: String, filesize_readable: String)
 
 object DeskproBlobResponse {
-  implicit val reads: Reads[DeskproBlobResponse] = Json.reads[DeskproBlobResponse]
+  given Reads[DeskproBlobResponse] = Json.reads[DeskproBlobResponse]
 }
 
 case class DeskproAttachmentResponse(id: Int, blob: DeskproBlobResponse)
 
 object DeskproAttachmentResponse {
-  implicit val reads: Reads[DeskproAttachmentResponse] = Json.reads[DeskproAttachmentResponse]
+  given Reads[DeskproAttachmentResponse] = Json.reads[DeskproAttachmentResponse]
 }
 
 case class DeskproAttachmentsWrapperResponse(data: List[DeskproAttachmentResponse])
 
 object DeskproAttachmentsWrapperResponse {
-  implicit val reads: Reads[DeskproAttachmentsWrapperResponse] = Json.reads[DeskproAttachmentsWrapperResponse]
+  given Reads[DeskproAttachmentsWrapperResponse] = Json.reads[DeskproAttachmentsWrapperResponse]
 }
 
 case class DeskproMessageResponse(id: Int, ticket: Int, person: Int, date_created: Instant, is_agent_note: Int, message: String, attachments: List[Int])
 
 object DeskproMessageResponse {
-  implicit val instantFormatter: Reads[Instant] = InstantJsonFormatter.lenientInstantReads
+  given Reads[Instant] = InstantJsonFormatter.lenientInstantReads
 
-  implicit val reads: Reads[DeskproMessageResponse] = Json.reads[DeskproMessageResponse]
+  given Reads[DeskproMessageResponse] = Json.reads[DeskproMessageResponse]
 }
 
 case class DeskproMessageWrapperResponse(data: DeskproMessageResponse)
 
 object DeskproMessageWrapperResponse {
-  implicit val reads: Reads[DeskproMessageWrapperResponse] = Json.reads[DeskproMessageWrapperResponse]
+  given Reads[DeskproMessageWrapperResponse] = Json.reads[DeskproMessageWrapperResponse]
 }
 
 case class DeskproMessagesWrapperResponse(data: List[DeskproMessageResponse])
 
 object DeskproMessagesWrapperResponse {
-  implicit val reads: Reads[DeskproMessagesWrapperResponse] = Json.reads[DeskproMessagesWrapperResponse]
+  given Reads[DeskproMessagesWrapperResponse] = Json.reads[DeskproMessagesWrapperResponse]
 }
 
 case class DeskproCreateMessageResponse(id: Int, ticket: Int, person: Int, date_created: Instant, is_agent_note: Int, message: String, attachments: List[String])
 
 object DeskproCreateMessageResponse {
-  implicit val instantFormatter: Reads[Instant] = InstantJsonFormatter.lenientInstantReads
+  given Reads[Instant] = InstantJsonFormatter.lenientInstantReads
 
-  implicit val reads: Reads[DeskproCreateMessageResponse] = Json.reads[DeskproCreateMessageResponse]
+  given Reads[DeskproCreateMessageResponse] = Json.reads[DeskproCreateMessageResponse]
 }
 
 case class DeskproCreateMessageWrapperResponse(data: DeskproCreateMessageResponse)
 
 object DeskproCreateMessageWrapperResponse {
-  implicit val reads: Reads[DeskproCreateMessageWrapperResponse] = Json.reads[DeskproCreateMessageWrapperResponse]
+  given Reads[DeskproCreateMessageWrapperResponse] = Json.reads[DeskproCreateMessageWrapperResponse]
 }
 
 case class DeskproCreateBlobResponse(
@@ -166,13 +166,13 @@ case class DeskproCreateBlobResponse(
   )
 
 object DeskproCreateBlobResponse {
-  implicit val reads: Reads[DeskproCreateBlobResponse] = Json.reads[DeskproCreateBlobResponse]
+  given Reads[DeskproCreateBlobResponse] = Json.reads[DeskproCreateBlobResponse]
 }
 
 case class DeskproCreateBlobWrapperResponse(data: DeskproCreateBlobResponse)
 
 object DeskproCreateBlobWrapperResponse {
-  implicit val reads: Reads[DeskproCreateBlobWrapperResponse] = Json.reads[DeskproCreateBlobWrapperResponse]
+  given Reads[DeskproCreateBlobWrapperResponse] = Json.reads[DeskproCreateBlobWrapperResponse]
 }
 
 /*
@@ -184,7 +184,7 @@ case class BatchHeadersResponse(
   )
 
 object BatchHeadersResponse {
-  implicit val reads: Reads[BatchHeadersResponse] = Json.reads[BatchHeadersResponse]
+  given Reads[BatchHeadersResponse] = Json.reads[BatchHeadersResponse]
 }
 
 case class BatchTicketWrapperResponse(
@@ -193,7 +193,7 @@ case class BatchTicketWrapperResponse(
   )
 
 object BatchTicketWrapperResponse {
-  implicit val reads: Reads[BatchTicketWrapperResponse] = Json.reads[BatchTicketWrapperResponse]
+  given Reads[BatchTicketWrapperResponse] = Json.reads[BatchTicketWrapperResponse]
 }
 
 case class BatchMessagesWrapperResponse(
@@ -202,7 +202,7 @@ case class BatchMessagesWrapperResponse(
   )
 
 object BatchMessagesWrapperResponse {
-  implicit val reads: Reads[BatchMessagesWrapperResponse] = Json.reads[BatchMessagesWrapperResponse]
+  given Reads[BatchMessagesWrapperResponse] = Json.reads[BatchMessagesWrapperResponse]
 }
 
 case class BatchAttachmentsWrapperResponse(
@@ -211,7 +211,7 @@ case class BatchAttachmentsWrapperResponse(
   )
 
 object BatchAttachmentsWrapperResponse {
-  implicit val reads: Reads[BatchAttachmentsWrapperResponse] = Json.reads[BatchAttachmentsWrapperResponse]
+  given Reads[BatchAttachmentsWrapperResponse] = Json.reads[BatchAttachmentsWrapperResponse]
 }
 
 case class BatchTicketResponse(
@@ -221,7 +221,7 @@ case class BatchTicketResponse(
   )
 
 object BatchTicketResponse {
-  implicit val reads: Reads[BatchTicketResponse] = Json.reads[BatchTicketResponse]
+  given Reads[BatchTicketResponse] = Json.reads[BatchTicketResponse]
 }
 
 case class BatchResponse(
@@ -229,5 +229,5 @@ case class BatchResponse(
   )
 
 object BatchResponse {
-  implicit val reads: Reads[BatchResponse] = Json.reads[BatchResponse]
+  given Reads[BatchResponse] = Json.reads[BatchResponse]
 }
